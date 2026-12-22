@@ -2,7 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const buildProductionCsp = (apiUrl) => {
-  let apiOrigin = 'https://divinebhaktibackend.onrender.com';
+  let apiOrigin = 'https://healthy-purple-narwhal-74.hostingersite.com';
   try {
     if (apiUrl) {
       apiOrigin = new URL(apiUrl).origin;

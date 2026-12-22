@@ -96,8 +96,10 @@ export const clearStoredToken = () => {
   sessionStorage.removeItem(ADMIN_KEY);
 };
 
+const DEFAULT_API_URL = 'https://healthy-purple-narwhal-74.hostingersite.com/api';
+
 export const resolvedBaseUrl = (() => {
-  const raw = import.meta.env.VITE_API_URL || 'https://divinebhaktibackend.onrender.com/api';
+  const raw = import.meta.env.VITE_API_URL || DEFAULT_API_URL;
   try {
     const url = new URL(raw);
     if (
@@ -106,12 +108,14 @@ export const resolvedBaseUrl = (() => {
         url.protocol === 'http:' &&
         (url.hostname === 'localhost' || url.hostname === '127.0.0.1'))
     ) {
-      return raw.replace(/\/+$/, '');
+      const normalizedPath =
+        url.pathname === '/' || url.pathname === '' ? '/api' : url.pathname.replace(/\/+$/, '');
+      return `${url.origin}${normalizedPath}`;
     }
   } catch {
     // Fallback to safe HTTPS backend
   }
-  return 'https://divinebhaktibackend.onrender.com/api';
+  return DEFAULT_API_URL;
 })();
 
 const api = axios.create({
