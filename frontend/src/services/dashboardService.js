@@ -21,6 +21,11 @@ export const dashboardService = {
       mantraService.getAll(),
     ]);
 
+    const results = [wpRes, rtRes, catRes, slRes, mnRes];
+    if (results.every((res) => res.status === 'rejected')) {
+      throw results[0].reason || new Error('Failed to reach the Divine Bhakti backend API.');
+    }
+
     const wallpapers =
       wpRes.status === 'fulfilled'
         ? wpRes.value.allWallpapers || wpRes.value.wallpapers || []

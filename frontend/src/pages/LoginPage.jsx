@@ -9,6 +9,36 @@ import { sanitizeInternalPath } from '../utils/security';
 
 const MAX_FAILED_ATTEMPTS = 5;
 const COOLDOWN_SECONDS = 30;
+const LOCKOUT_STORAGE_KEY = 'divine_bhakti_login_lockout';
+const BASIC_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const readLockoutState = () => {
+  try {
+    const raw = sessionStorage.getItem(LOCKOUT_STORAGE_KEY);
+    if (!raw) return { attempts: 0, cooldownUntil: 0 };
+    const parsed = JSON.parse(raw);
+    const attempts = Number.isFinite(parsed?.attempts) ? Math.max(0, parsed.attempts) : 0;
+    const cooldownUntil = Number.isFinite(parsed?.cooldownUntil) ? parsed.cooldownUntil : 0;
+    return { attempts, cooldownUntil };
+  } catch {
+    return { attempts: 0, cooldownUntil: 0 };
+  }
+};
+
+const writeLockoutState = (attempts, cooldownUntil) => {
+  try {
+    if (!attempts && !cooldownUntil) {
+      sessionStorage.removeItem(LOCKOUT_STORAGE_KEY);
+    } else {
+      sessionStorage.setItem(LOCKOUT_STORAGE_KEY, JSON.stringify({ attempts, cooldownUntil }));
+    }
+  } catch {
+    // Ignore storage errors (private mode / quota)
+  }
+};
+
+const getRemainingCooldown = (cooldownUntil) =>
+  Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
 
 const LoginPage = () => {
   const previewMode = isMockApiEnabled();
@@ -23,16 +53,27 @@ const LoginPage = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [failedAttempts, setFailedAttempts] = useState(0);
-  const [cooldownRemaining, setCooldownRemaining] = useState(0);
+  const [failedAttempts, setFailedAttempts] = useState(() => readLockoutState().attempts);
+  const [cooldownUntil, setCooldownUntil] = useState(() => readLockoutState().cooldownUntil);
+  const [cooldownRemaining, setCooldownRemaining] = useState(() =>
+    getRemainingCooldown(readLockoutState().cooldownUntil)
+  );
 
   useEffect(() => {
-    if (cooldownRemaining <= 0) return undefined;
+    const remaining = getRemainingCooldown(cooldownUntil);
+    setCooldownRemaining(remaining);
+    if (remaining <= 0) {
+      if (cooldownUntil > 0) {
+        setCooldownUntil(0);
+        writeLockoutState(failedAttempts, 0);
+      }
+      return undefined;
+    }
     const timer = setTimeout(() => {
-      setCooldownRemaining((prev) => Math.max(0, prev - 1));
+      setCooldownRemaining(getRemainingCooldown(cooldownUntil));
     }, 1000);
     return () => clearTimeout(timer);
-  }, [cooldownRemaining]);
+  }, [cooldownUntil, cooldownRemaining, failedAttempts]);
 
   if (!authLoading && isAuthenticated) {
     const target = sanitizeInternalPath(location.state?.from?.pathname, '/dashboard');
@@ -41,7 +82,7 @@ const LoginPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (cooldownRemaining > 0) return;
+    if (getRemainingCooldown(cooldownUntil) > 0) return;
 
     setErrorMsg('');
     const cleanedEmail = email.trim().toLowerCase();
@@ -50,23 +91,33 @@ const LoginPage = () => {
       setErrorMsg('Please enter both your email address and password.');
       return;
     }
+    if (!BASIC_EMAIL_RE.test(cleanedEmail)) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
 
     setSubmitting(true);
     try {
       const res = await login({ email: cleanedEmail, password, rememberMe });
       setFailedAttempts(0);
+      setCooldownUntil(0);
       setCooldownRemaining(0);
+      writeLockoutState(0, 0);
       toast.success(`Welcome back, ${res?.admin?.name || 'Admin'}!`);
       const target = sanitizeInternalPath(location.state?.from?.pathname, '/dashboard');
       navigate(target, { replace: true });
     } catch (err) {
       const nextAttempts = failedAttempts + 1;
-      setFailedAttempts(nextAttempts);
       if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
-        setCooldownRemaining(COOLDOWN_SECONDS);
+        const until = Date.now() + COOLDOWN_SECONDS * 1000;
         setFailedAttempts(0);
+        setCooldownUntil(until);
+        setCooldownRemaining(COOLDOWN_SECONDS);
+        writeLockoutState(0, until);
         setErrorMsg(`Too many failed sign-in attempts. Please wait ${COOLDOWN_SECONDS} seconds.`);
       } else {
+        setFailedAttempts(nextAttempts);
+        writeLockoutState(nextAttempts, 0);
         const message = extractErrorMessage(err, 'Invalid email or password.');
         setErrorMsg(message);
       }

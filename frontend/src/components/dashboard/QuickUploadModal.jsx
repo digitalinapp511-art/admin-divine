@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import WallpaperForm from '../wallpapers/WallpaperForm';
 import RingtoneForm from '../ringtones/RingtoneForm';
@@ -11,6 +11,15 @@ const QuickUploadModal = ({ mode, onClose, onSuccess }) => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+
+  useEffect(() => {
+    if (!mode) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !isSubmitting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mode, isSubmitting, onClose]);
 
   if (!mode) return null;
 
@@ -49,6 +58,9 @@ const QuickUploadModal = ({ mode, onClose, onSuccess }) => {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) onClose();
+      }}
     >
       <div className="divine-card animate-fade-in-up max-h-[92vh] w-full max-w-5xl overflow-y-auto border-[#E9A832]/30">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E9A832]/15 bg-[#261139]/95 px-6 py-4 backdrop-blur-md">

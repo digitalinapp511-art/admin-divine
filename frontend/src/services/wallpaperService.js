@@ -1,5 +1,6 @@
 import api, { isMockApiEnabled } from './api';
 import { mockApi } from './mockStore';
+import { encodePathSegment } from '../utils/security';
 
 export const normalizeWallpaper = (item = {}) => ({
   ...item,
@@ -47,7 +48,7 @@ export const wallpaperService = {
     if (isMockApiEnabled()) {
       return mockApi.getWallpaperById(id);
     }
-    const { data } = await api.get(`/wallpapers/${id}`);
+    const { data } = await api.get(`/wallpapers/${encodePathSegment(id)}`);
     const raw = data?.wallpaper || data?.data || data;
     return {
       ...data,
@@ -67,7 +68,7 @@ export const wallpaperService = {
     if (isMockApiEnabled()) {
       return mockApi.updateWallpaper(id, payload);
     }
-    const { data } = await api.put(`/wallpapers/${id}`, payload, { onUploadProgress });
+    const { data } = await api.put(`/wallpapers/${encodePathSegment(id)}`, payload, { onUploadProgress });
     return data;
   },
 
@@ -75,7 +76,7 @@ export const wallpaperService = {
     if (isMockApiEnabled()) {
       return mockApi.deleteWallpaper(id);
     }
-    const { data } = await api.delete(`/wallpapers/${id}`);
+    const { data } = await api.delete(`/wallpapers/${encodePathSegment(id)}`);
     return data;
   },
 };

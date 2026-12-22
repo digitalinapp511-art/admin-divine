@@ -1,5 +1,6 @@
 import api from './api';
 import { categoryService } from './categoryService';
+import { encodePathSegment } from '../utils/security';
 
 export const normalizeSubcategory = (sub = {}, mainCategoryName = '') => {
   const categoryId = typeof sub.category === 'object' ? sub.category?._id : sub.category;
@@ -19,7 +20,7 @@ export const normalizeSubcategory = (sub = {}, mainCategoryName = '') => {
 
 export const subcategoryService = {
   getByCategory: async (categoryId, mainCategoryName = '') => {
-    const { data } = await api.get(`/subcategories/category/${categoryId}`);
+    const { data } = await api.get(`/subcategories/category/${encodePathSegment(categoryId)}`);
     const resolvedName = data?.mainCategory || mainCategoryName;
     const raw = data?.subcategories || data?.data || [];
     const subcategories = raw.map((item) => normalizeSubcategory(item, resolvedName));
@@ -65,12 +66,12 @@ export const subcategoryService = {
   },
 
   update: async (id, payload) => {
-    const { data } = await api.put(`/subcategories/${id}`, payload);
+    const { data } = await api.put(`/subcategories/${encodePathSegment(id)}`, payload);
     return data;
   },
 
   remove: async (id) => {
-    const { data } = await api.delete(`/subcategories/${id}`);
+    const { data } = await api.delete(`/subcategories/${encodePathSegment(id)}`);
     return data;
   },
 };

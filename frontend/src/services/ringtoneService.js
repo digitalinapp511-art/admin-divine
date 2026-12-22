@@ -1,5 +1,6 @@
 import api, { isMockApiEnabled } from './api';
 import { mockApi } from './mockStore';
+import { encodePathSegment } from '../utils/security';
 
 export const normalizeRingtone = (item = {}) => ({
   ...item,
@@ -47,7 +48,7 @@ export const ringtoneService = {
     if (isMockApiEnabled()) {
       return mockApi.getRingtoneById(id);
     }
-    const { data } = await api.get(`/ringtones/${id}`);
+    const { data } = await api.get(`/ringtones/${encodePathSegment(id)}`);
     const raw = data?.ringtone || data?.data || data;
     return {
       ...data,
@@ -67,7 +68,7 @@ export const ringtoneService = {
     if (isMockApiEnabled()) {
       return mockApi.updateRingtone(id, payload);
     }
-    const { data } = await api.put(`/ringtones/${id}`, payload, { onUploadProgress });
+    const { data } = await api.put(`/ringtones/${encodePathSegment(id)}`, payload, { onUploadProgress });
     return data;
   },
 
@@ -75,7 +76,7 @@ export const ringtoneService = {
     if (isMockApiEnabled()) {
       return mockApi.deleteRingtone(id);
     }
-    const { data } = await api.delete(`/ringtones/${id}`);
+    const { data } = await api.delete(`/ringtones/${encodePathSegment(id)}`);
     return data;
   },
 };

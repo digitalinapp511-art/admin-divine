@@ -80,7 +80,7 @@ const RingtoneTable = ({
                       </button>
 
                       <Link
-                        to={`/ringtones/edit/${item._id}`}
+                        to={`/ringtones/edit/${encodeURIComponent(item._id)}`}
                         className="rounded-lg border border-white/10 bg-white/5 p-2 text-[#C8B6D8] transition hover:border-[#E9A832]/40 hover:text-[#FEDB7A]"
                         title="Edit ringtone"
                         aria-label={`Edit ${item.title}`}

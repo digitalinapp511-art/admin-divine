@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Edit3,
@@ -24,6 +24,7 @@ import { safeMediaUrl } from '../utils/security';
 
 const WallpapersListPage = () => {
   const { toast } = useToast();
+  const requestSeqRef = useRef(0);
 
   const [wallpapers, setWallpapers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,6 +50,7 @@ const WallpapersListPage = () => {
   }, [search]);
 
   const fetchWallpapers = useCallback(async () => {
+    const seq = ++requestSeqRef.current;
     setLoading(true);
     try {
       const res = await wallpaperService.getAll({
@@ -56,6 +58,7 @@ const WallpapersListPage = () => {
         limit: 12,
         search: debouncedSearch.trim(),
       });
+      if (requestSeqRef.current !== seq) return;
       setWallpapers(res.wallpapers || res.data || []);
       const resolvedPage = res.pagination?.page;
       if (resolvedPage && resolvedPage !== page) {
@@ -67,9 +70,12 @@ const WallpapersListPage = () => {
         limit: res.pagination?.limit ?? 12,
       });
     } catch (err) {
+      if (requestSeqRef.current !== seq) return;
       toast.error(extractErrorMessage(err, 'Failed to fetch wallpapers.'));
     } finally {
-      setLoading(false);
+      if (requestSeqRef.current === seq) {
+        setLoading(false);
+      }
     }
   }, [page, debouncedSearch, toast]);
 
@@ -178,54 +184,63 @@ const WallpapersListPage = () => {
         />
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {wallpapers.map((item) => (
-            <div key={item._id} className="divine-card-hover overflow-hidden flex flex-col">
-              <div
-                onClick={() => setPreviewItem(item)}
-                className="group relative aspect-[3/4] cursor-pointer overflow-hidden bg-[#12071B]"
-              >
-                <img
-                  src={safeMediaUrl(item.thumbnailUrl || item.imageUrl)}
-                  alt={item.title}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1A0B26] via-transparent to-transparent opacity-80" />
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-4">
-                <div>
-                  <h3 className="truncate font-semibold text-white">{item.title}</h3>
-                  <p className="mt-1 text-xs text-[#C8B6D8]/70">{formatDate(item.createdAt)}</p>
+          {wallpapers.map((item) => {
+            const safeImg = safeMediaUrl(item.thumbnailUrl || item.imageUrl);
+            return (
+              <div key={item._id} className="divine-card-hover overflow-hidden flex flex-col">
+                <div
+                  onClick={() => setPreviewItem(item)}
+                  className="group relative aspect-[3/4] cursor-pointer overflow-hidden bg-[#12071B]"
+                >
+                  {safeImg ? (
+                    <img
+                      src={safeImg}
+                      alt={item.title}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-[#C8B6D8]/40">
+                      <ImageIcon className="h-10 w-10" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1A0B26] via-transparent to-transparent opacity-80" />
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewItem(item)}
-                    className="rounded-lg p-1.5 text-[#C8B6D8] hover:bg-white/10 hover:text-[#FEDB7A]"
-                    title="View"
-                  >
-                    <Eye className="h-4 w-4" />
-                  </button>
-                  <Link
-                    to={`/wallpapers/edit/${item._id}`}
-                    className="rounded-lg p-1.5 text-[#C8B6D8] hover:bg-white/10 hover:text-[#FEDB7A]"
-                    title="Edit"
-                  >
-                    <Edit3 className="h-4 w-4" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(item)}
-                    className="rounded-lg p-1.5 text-rose-300 hover:bg-rose-500/15"
-                    title="Delete"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                <div className="flex flex-1 flex-col justify-between p-4">
+                  <div>
+                    <h3 className="truncate font-semibold text-white">{item.title}</h3>
+                    <p className="mt-1 text-xs text-[#C8B6D8]/70">{formatDate(item.createdAt)}</p>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewItem(item)}
+                      className="rounded-lg p-1.5 text-[#C8B6D8] hover:bg-white/10 hover:text-[#FEDB7A]"
+                      title="View"
+                    >
+                      <Eye className="h-4 w-4" />
+                    </button>
+                    <Link
+                      to={`/wallpapers/edit/${encodeURIComponent(item._id)}`}
+                      className="rounded-lg p-1.5 text-[#C8B6D8] hover:bg-white/10 hover:text-[#FEDB7A]"
+                      title="Edit"
+                    >
+                      <Edit3 className="h-4 w-4" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(item)}
+                      className="rounded-lg p-1.5 text-rose-300 hover:bg-rose-500/15"
+                      title="Delete"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

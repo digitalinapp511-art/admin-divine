@@ -26,7 +26,7 @@ export const decodeJwtPayload = (token) => {
 export const isValidAdminToken = (token) => {
   const payload = decodeJwtPayload(token);
   if (!payload) return false;
-  if (typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now()) {
+  if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now()) {
     return false;
   }
   if (payload.role && !ALLOWED_ADMIN_ROLES.includes(String(payload.role).toLowerCase())) {
@@ -96,11 +96,16 @@ export const clearStoredToken = () => {
   sessionStorage.removeItem(ADMIN_KEY);
 };
 
-const resolvedBaseUrl = (() => {
+export const resolvedBaseUrl = (() => {
   const raw = import.meta.env.VITE_API_URL || 'https://divinebhaktibackend.onrender.com/api';
   try {
     const url = new URL(raw);
-    if (url.protocol === 'https:' || url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+    if (
+      url.protocol === 'https:' ||
+      (!import.meta.env.PROD &&
+        url.protocol === 'http:' &&
+        (url.hostname === 'localhost' || url.hostname === '127.0.0.1'))
+    ) {
       return raw.replace(/\/+$/, '');
     }
   } catch {

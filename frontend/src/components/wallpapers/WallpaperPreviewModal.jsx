@@ -87,7 +87,7 @@ const WallpaperPreviewModal = ({ wallpaper, onClose }) => {
                 </a>
               )}
               <Link
-                to={`/wallpapers/edit/${wallpaper._id}`}
+                to={`/wallpapers/edit/${encodeURIComponent(wallpaper._id)}`}
                 onClick={onClose}
                 className="btn-gold flex-1"
               >

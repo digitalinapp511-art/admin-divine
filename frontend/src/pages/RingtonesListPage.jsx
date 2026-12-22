@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Music, Plus, Search } from 'lucide-react';
 import RingtoneTable from '../components/ringtones/RingtoneTable';
@@ -13,6 +13,7 @@ import { useToast } from '../context/ToastContext';
 
 const RingtonesListPage = () => {
   const { toast } = useToast();
+  const requestSeqRef = useRef(0);
 
   const [ringtones, setRingtones] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,6 +40,7 @@ const RingtonesListPage = () => {
   }, [search]);
 
   const fetchRingtones = useCallback(async () => {
+    const seq = ++requestSeqRef.current;
     setLoading(true);
     try {
       const res = await ringtoneService.getAll({
@@ -46,6 +48,7 @@ const RingtonesListPage = () => {
         limit: 10,
         search: debouncedSearch.trim(),
       });
+      if (requestSeqRef.current !== seq) return;
       setRingtones(res.ringtones || res.data || []);
       const resolvedPage = res.pagination?.page;
       if (resolvedPage && resolvedPage !== page) {
@@ -57,9 +60,12 @@ const RingtonesListPage = () => {
         limit: res.pagination?.limit ?? 10,
       });
     } catch (err) {
+      if (requestSeqRef.current !== seq) return;
       toast.error(extractErrorMessage(err, 'Failed to fetch ringtones.'));
     } finally {
-      setLoading(false);
+      if (requestSeqRef.current === seq) {
+        setLoading(false);
+      }
     }
   }, [page, debouncedSearch, toast]);
 

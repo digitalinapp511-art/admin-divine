@@ -1,4 +1,5 @@
 import api from './api';
+import { encodePathSegment } from '../utils/security';
 
 export const normalizeMantra = (item = {}) => ({
   ...item,
@@ -19,7 +20,7 @@ export const mantraService = {
   },
 
   getById: async (id) => {
-    const { data } = await api.get(`/mantras/${id}`);
+    const { data } = await api.get(`/mantras/${encodePathSegment(id)}`);
     const raw = data?.mantra || data?.data || data;
     return {
       ...data,
@@ -33,12 +34,12 @@ export const mantraService = {
   },
 
   update: async (id, { title, mantra }) => {
-    const { data } = await api.put(`/mantras/${id}`, { title, mantra });
+    const { data } = await api.put(`/mantras/${encodePathSegment(id)}`, { title, mantra });
     return data;
   },
 
   remove: async (id) => {
-    const { data } = await api.delete(`/mantras/${id}`);
+    const { data } = await api.delete(`/mantras/${encodePathSegment(id)}`);
     return data;
   },
 };

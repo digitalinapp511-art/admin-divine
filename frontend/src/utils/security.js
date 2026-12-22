@@ -15,6 +15,20 @@ export const sanitizeInternalPath = (rawPath, fallback = '/dashboard') => {
 };
 
 /**
+ * Validates and encodes a single URL path segment (prevents path traversal via /, ?, #, or ..).
+ */
+export const encodePathSegment = (rawId) => {
+  if (rawId === undefined || rawId === null) {
+    throw new Error('Invalid resource identifier.');
+  }
+  const value = String(rawId).trim();
+  if (!value || CONTROL_CHARS_RE.test(value) || value === '.' || value === '..') {
+    throw new Error('Invalid resource identifier.');
+  }
+  return encodeURIComponent(value);
+};
+
+/**
  * Validates external URLs used in <a href> so javascript:/data:/vbscript: schemes cannot execute.
  */
 export const safeHttpUrl = (rawUrl) => {
@@ -25,6 +39,7 @@ export const safeHttpUrl = (rawUrl) => {
       return parsed.toString();
     }
     if (
+      !import.meta.env.PROD &&
       parsed.protocol === 'http:' &&
       (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
     ) {
@@ -37,21 +52,25 @@ export const safeHttpUrl = (rawUrl) => {
 };
 
 /**
- * Validates media URLs for <img> and <audio> tags (https, local blob previews, or safe mock data URLs).
+ * Validates media URLs for <img> and <audio> tags (https, same-origin blob previews, or dev-only mock data URLs).
  */
 export const safeMediaUrl = (rawUrl) => {
   if (typeof rawUrl !== 'string' || !rawUrl.trim()) return '';
   const trimmed = rawUrl.trim();
   if (trimmed.startsWith('blob:')) {
+    if (typeof window !== 'undefined' && window.location?.origin) {
+      return trimmed.startsWith(`blob:${window.location.origin}/`) ? trimmed : '';
+    }
     return trimmed;
   }
   if (
-    trimmed.startsWith('data:image/svg+xml;') ||
-    trimmed.startsWith('data:image/png;') ||
-    trimmed.startsWith('data:image/jpeg;') ||
-    trimmed.startsWith('data:image/webp;') ||
-    trimmed.startsWith('data:audio/wav;') ||
-    trimmed.startsWith('data:audio/mpeg;')
+    !import.meta.env.PROD &&
+    (trimmed.startsWith('data:image/svg+xml;') ||
+      trimmed.startsWith('data:image/png;') ||
+      trimmed.startsWith('data:image/jpeg;') ||
+      trimmed.startsWith('data:image/webp;') ||
+      trimmed.startsWith('data:audio/wav;') ||
+      trimmed.startsWith('data:audio/mpeg;'))
   ) {
     return trimmed;
   }

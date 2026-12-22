@@ -19,12 +19,8 @@ import BrandLogo from '../common/BrandLogo';
 
 const Sidebar = ({ isOpen, onClose, onLogout }) => {
   const location = useLocation();
-  const [wallpapersOpen, setWallpapersOpen] = useState(
-    location.pathname.startsWith('/wallpapers') || true
-  );
-  const [ringtonesOpen, setRingtonesOpen] = useState(
-    location.pathname.startsWith('/ringtones') || true
-  );
+  const [wallpapersOpen, setWallpapersOpen] = useState(true);
+  const [ringtonesOpen, setRingtonesOpen] = useState(true);
 
   const navLinkClass = ({ isActive }) =>
     `group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${

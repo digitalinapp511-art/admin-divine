@@ -1,12 +1,11 @@
 import React from 'react';
 import { Globe, ShieldCheck, Smartphone, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { isMockApiEnabled } from '../services/api';
+import { isMockApiEnabled, resolvedBaseUrl } from '../services/api';
 
 const SettingsPage = () => {
   const { admin } = useAuth();
-  const apiBaseUrl =
-    import.meta.env.VITE_API_URL || 'https://divinebhaktibackend.onrender.com/api';
+  const apiBaseUrl = resolvedBaseUrl;
 
   const endpoints = [
     { method: 'POST', path: '/admin/login' },

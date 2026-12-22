@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Image as ImageIcon, Loader2, Save, UploadCloud, X } from 'lucide-react';
 import { formatFileSize, validateImageFile } from '../../utils/formatters';
 import { safeMediaUrl, verifyFileMagicBytes } from '../../utils/security';
@@ -12,6 +12,7 @@ const WallpaperForm = ({
   onCancel,
 }) => {
   const isEditMode = Boolean(initialData?._id);
+  const activeObjectUrlRef = useRef('');
 
   const [title, setTitle] = useState(initialData?.title || '');
   const [imageFile, setImageFile] = useState(null);
@@ -56,12 +57,20 @@ const WallpaperForm = ({
     }
 
     const objectUrl = URL.createObjectURL(file);
+    activeObjectUrlRef.current = objectUrl;
     setImageFile(file);
     setPreviewUrl(objectUrl);
 
     const img = new window.Image();
     img.onload = () => {
-      setImageDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+      if (activeObjectUrlRef.current === objectUrl) {
+        setImageDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+      }
+    };
+    img.onerror = () => {
+      if (activeObjectUrlRef.current === objectUrl) {
+        setImageDimensions(null);
+      }
     };
     img.src = objectUrl;
   };
@@ -238,6 +247,7 @@ const WallpaperForm = ({
                   type="button"
                   onClick={() => {
                     if (previewUrl.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
+                    activeObjectUrlRef.current = '';
                     setImageFile(null);
                     setPreviewUrl(safeMediaUrl(initialData?.thumbnailUrl || initialData?.imageUrl || ''));
                     setImageDimensions(null);

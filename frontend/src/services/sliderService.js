@@ -1,4 +1,5 @@
 import api from './api';
+import { encodePathSegment } from '../utils/security';
 
 export const normalizeSlider = (slider = {}) => ({
   ...slider,
@@ -20,7 +21,7 @@ export const sliderService = {
   },
 
   getById: async (id) => {
-    const { data } = await api.get(`/sliders/${id}`);
+    const { data } = await api.get(`/sliders/${encodePathSegment(id)}`);
     const raw = data?.slider || data?.data || data;
     return {
       ...data,
@@ -34,7 +35,7 @@ export const sliderService = {
   },
 
   remove: async (id) => {
-    const { data } = await api.delete(`/sliders/${id}`);
+    const { data } = await api.delete(`/sliders/${encodePathSegment(id)}`);
     return data;
   },
 };

@@ -1,5 +1,6 @@
 import api, { isMockApiEnabled } from './api';
 import { mockApi } from './mockStore';
+import { encodePathSegment } from '../utils/security';
 
 export const normalizeCategory = (cat = {}) => ({
   ...cat,
@@ -35,7 +36,7 @@ export const categoryService = {
     if (isMockApiEnabled()) {
       return mockApi.updateCategory(id, payload);
     }
-    const { data } = await api.put(`/categories/${id}`, payload);
+    const { data } = await api.put(`/categories/${encodePathSegment(id)}`, payload);
     return data;
   },
 
@@ -43,7 +44,7 @@ export const categoryService = {
     if (isMockApiEnabled()) {
       return mockApi.deleteCategory(id);
     }
-    const { data } = await api.delete(`/categories/${id}`);
+    const { data } = await api.delete(`/categories/${encodePathSegment(id)}`);
     return data;
   },
 };

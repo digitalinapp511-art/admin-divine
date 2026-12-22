@@ -28,6 +28,7 @@ const Header = ({ onOpenSidebar }) => {
 
   const initials = (admin?.name || 'Admin')
     .split(' ')
+    .filter(Boolean)
     .map((part) => part[0])
     .join('')
     .toUpperCase()

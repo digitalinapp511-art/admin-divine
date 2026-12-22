@@ -43,10 +43,17 @@ export const ALLOWED_AUDIO_MIMES = [
 export const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 export const MAX_AUDIO_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB
 
+const getFileExtension = (fileName) => {
+  if (typeof fileName !== 'string') return '';
+  const dotIndex = fileName.lastIndexOf('.');
+  if (dotIndex <= 0 || dotIndex === fileName.length - 1) return '';
+  return fileName.slice(dotIndex + 1).toLowerCase();
+};
+
 export const validateImageFile = (file) => {
   if (!file) return 'Please select an image file.';
   if (file.size <= 0) return 'Selected image file is empty.';
-  const ext = file.name.split('.').pop()?.toLowerCase() || '';
+  const ext = getFileExtension(file.name);
   if (!ALLOWED_IMAGE_EXTENSIONS.includes(ext)) {
     return 'Unsupported image format. Please upload JPG, JPEG, PNG, or WEBP.';
   }
@@ -62,7 +69,7 @@ export const validateImageFile = (file) => {
 export const validateAudioFile = (file) => {
   if (!file) return 'Please select an audio file.';
   if (file.size <= 0) return 'Selected audio file is empty.';
-  const ext = file.name.split('.').pop()?.toLowerCase() || '';
+  const ext = getFileExtension(file.name);
   if (!ALLOWED_AUDIO_EXTENSIONS.includes(ext)) {
     return 'Unsupported audio format. Please upload MP3, M4A, or WAV.';
   }

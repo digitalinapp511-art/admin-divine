@@ -57,7 +57,7 @@ const AudioPlayerBar = ({ track, isPlaying, onTogglePlay, onClose }) => {
       <div className="rounded-2xl border border-[#E9A832]/40 bg-[#230E34]/95 px-4 py-3 shadow-goldStrong backdrop-blur-xl sm:px-5">
         <audio
           ref={audioRef}
-          src={safeAudioSrc}
+          src={safeAudioSrc || undefined}
           onLoadedMetadata={(e) => {
             const d = e.currentTarget.duration;
             setDuration(Number.isFinite(d) ? d : 0);

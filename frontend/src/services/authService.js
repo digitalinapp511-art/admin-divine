@@ -14,14 +14,20 @@ const normalizeAdmin = (rawAdmin, token) => {
   const base = rawAdmin || {};
   const email = base.email || '';
   const fallbackName = email ? email.split('@')[0] : 'Divine Bhakti Admin';
-  const role = String(base.role || jwt?.role || 'admin').toLowerCase();
+
+  const explicitRoles = [base.role, jwt?.role]
+    .filter((value) => value !== undefined && value !== null && String(value).trim() !== '')
+    .map((value) => String(value).trim().toLowerCase());
+
+  const unauthorizedRole = explicitRoles.find((value) => !ALLOWED_ROLES.includes(value));
+  const resolvedRole = unauthorizedRole || explicitRoles[0] || 'admin';
 
   return {
     id: base.id || base._id || jwt?.id || '',
     _id: base._id || base.id || jwt?.id || '',
     email,
     name: base.name || fallbackName,
-    role: ALLOWED_ROLES.includes(role) ? role : 'admin',
+    role: resolvedRole,
     createdAt: base.createdAt || null,
   };
 };
@@ -30,6 +36,9 @@ export const authService = {
   login: async ({ email, password, rememberMe }) => {
     if (isMockApiEnabled()) {
       return mockApi.login({ email, password, rememberMe });
+    }
+    if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
+      throw new Error('Please enter both your email address and password.');
     }
     const { data } = await api.post('/admin/login', {
       email,
@@ -60,9 +69,11 @@ export const authService = {
       throw new Error('Session expired');
     }
     const stored = getStoredAdmin();
-    return {
-      admin: normalizeAdmin(stored, token),
-    };
+    const admin = normalizeAdmin(stored, token);
+    if (!ALLOWED_ROLES.includes(admin.role)) {
+      throw new Error('Access denied: Administrator privileges required.');
+    }
+    return { admin };
   },
 
   updateProfile: async (payload) => {
