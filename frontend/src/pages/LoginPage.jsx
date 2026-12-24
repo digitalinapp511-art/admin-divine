@@ -53,10 +53,11 @@ const LoginPage = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [failedAttempts, setFailedAttempts] = useState(() => readLockoutState().attempts);
-  const [cooldownUntil, setCooldownUntil] = useState(() => readLockoutState().cooldownUntil);
+  const [initialLockout] = useState(() => readLockoutState());
+  const [failedAttempts, setFailedAttempts] = useState(initialLockout.attempts);
+  const [cooldownUntil, setCooldownUntil] = useState(initialLockout.cooldownUntil);
   const [cooldownRemaining, setCooldownRemaining] = useState(() =>
-    getRemainingCooldown(readLockoutState().cooldownUntil)
+    getRemainingCooldown(initialLockout.cooldownUntil)
   );
 
   useEffect(() => {
@@ -107,18 +108,30 @@ const LoginPage = () => {
       const target = sanitizeInternalPath(location.state?.from?.pathname, '/dashboard');
       navigate(target, { replace: true });
     } catch (err) {
-      const nextAttempts = failedAttempts + 1;
-      if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
-        const until = Date.now() + COOLDOWN_SECONDS * 1000;
-        setFailedAttempts(0);
-        setCooldownUntil(until);
-        setCooldownRemaining(COOLDOWN_SECONDS);
-        writeLockoutState(0, until);
-        setErrorMsg(`Too many failed sign-in attempts. Please wait ${COOLDOWN_SECONDS} seconds.`);
+      const status = err?.response?.status;
+      const isCredentialError = status === 401 || status === 403;
+      const message = extractErrorMessage(
+        err,
+        isCredentialError
+          ? 'Invalid email or password.'
+          : 'Unable to reach admin server. Please check your connection or API URL.'
+      );
+
+      if (isCredentialError) {
+        const nextAttempts = failedAttempts + 1;
+        if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
+          const until = Date.now() + COOLDOWN_SECONDS * 1000;
+          setFailedAttempts(0);
+          setCooldownUntil(until);
+          setCooldownRemaining(COOLDOWN_SECONDS);
+          writeLockoutState(0, until);
+          setErrorMsg(`Too many failed sign-in attempts. Please wait ${COOLDOWN_SECONDS} seconds.`);
+        } else {
+          setFailedAttempts(nextAttempts);
+          writeLockoutState(nextAttempts, 0);
+          setErrorMsg(message);
+        }
       } else {
-        setFailedAttempts(nextAttempts);
-        writeLockoutState(nextAttempts, 0);
-        const message = extractErrorMessage(err, 'Invalid email or password.');
         setErrorMsg(message);
       }
     } finally {

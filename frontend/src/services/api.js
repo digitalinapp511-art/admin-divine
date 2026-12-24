@@ -99,7 +99,10 @@ export const clearStoredToken = () => {
 const DEFAULT_API_URL = 'https://healthy-purple-narwhal-74.hostingersite.com/api';
 
 export const resolvedBaseUrl = (() => {
-  const raw = import.meta.env.VITE_API_URL || DEFAULT_API_URL;
+  const raw = (import.meta.env.VITE_API_URL || DEFAULT_API_URL).trim();
+  if (raw.startsWith('/')) {
+    return raw.replace(/\/+$/, '') || '/api';
+  }
   try {
     const url = new URL(raw);
     if (
@@ -160,6 +163,10 @@ api.interceptors.response.use(
       if (typeof onUnauthorizedCallback === 'function') {
         onUnauthorizedCallback();
       }
+    }
+
+    if (import.meta.env.DEV) {
+      console.error(`[API ERROR] ${error?.config?.method?.toUpperCase() || 'REQ'} ${requestUrl} -> ${status || 'NETWORK'}`, error?.response?.data?.message || error?.message);
     }
 
     return Promise.reject(error);

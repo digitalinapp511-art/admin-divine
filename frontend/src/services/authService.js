@@ -45,8 +45,18 @@ export const authService = {
       password,
     });
     const token = data?.token || data?.data?.token;
-    if (!token || !isValidAdminToken(token)) {
-      throw new Error('Invalid or unauthorized administrator token received.');
+    if (!token) {
+      throw new Error('Server did not return a login token. Please check backend response.');
+    }
+    const jwtPayload = decodeJwtPayload(token);
+    if (!jwtPayload) {
+      throw new Error('Received a malformed authentication token from server.');
+    }
+    if (typeof jwtPayload.exp !== 'number' || jwtPayload.exp * 1000 <= Date.now()) {
+      throw new Error('Received an expired token. Please verify server and device clocks.');
+    }
+    if (jwtPayload.role && !ALLOWED_ROLES.includes(String(jwtPayload.role).toLowerCase())) {
+      throw new Error(`Access denied: role "${jwtPayload.role}" is not allowed in Admin Panel.`);
     }
     const rawAdmin = data?.admin || data?.user || data?.data?.admin;
     const admin = normalizeAdmin(rawAdmin, token);
