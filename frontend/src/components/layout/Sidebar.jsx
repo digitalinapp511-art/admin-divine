@@ -1,16 +1,23 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
+  Baby,
+  BookMarked,
   BookOpen,
   ChevronDown,
+  Clapperboard,
   FolderKanban,
   FolderTree,
+  Globe,
+  HelpCircle,
   Image,
+  Landmark,
   Layers,
   LayoutDashboard,
   ListMusic,
   LogOut,
   Music,
+  Palette,
   PlusCircle,
   Settings,
   X,
@@ -168,6 +175,42 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
               <NavLink to="/mantras" onClick={onClose} className={navLinkClass}>
                 <BookOpen className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />
                 <span>Mantras</span>
+              </NavLink>
+            </div>
+          </div>
+
+          <div className="pt-3">
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C8B6D8]/50">
+              New App Features
+            </p>
+            <div className="space-y-1">
+              <NavLink to="/posters" onClick={onClose} className={navLinkClass}>
+                <Palette className="h-4.5 w-4.5 shrink-0 text-[#F6A23B]" />
+                <span>Poster Templates</span>
+              </NavLink>
+              <NavLink to="/status-reels" onClick={onClose} className={navLinkClass}>
+                <Clapperboard className="h-4.5 w-4.5 shrink-0 text-[#E9A832]" />
+                <span>Status Reels</span>
+              </NavLink>
+              <NavLink to="/temples" onClick={onClose} className={navLinkClass}>
+                <Landmark className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />
+                <span>Live Temples</span>
+              </NavLink>
+              <NavLink to="/quiz" onClick={onClose} className={navLinkClass}>
+                <HelpCircle className="h-4.5 w-4.5 shrink-0 text-[#F6A23B]" />
+                <span>Dharmik Quiz</span>
+              </NavLink>
+              <NavLink to="/vrat-katha" onClick={onClose} className={navLinkClass}>
+                <BookMarked className="h-4.5 w-4.5 shrink-0 text-[#E9A832]" />
+                <span>Vrat Katha</span>
+              </NavLink>
+              <NavLink to="/bal-sanskar" onClick={onClose} className={navLinkClass}>
+                <Baby className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />
+                <span>Bal Sanskar</span>
+              </NavLink>
+              <NavLink to="/insights" onClick={onClose} className={navLinkClass}>
+                <Globe className="h-4.5 w-4.5 shrink-0 text-[#F6A23B]" />
+                <span>Global Jaap &amp; Panchang</span>
               </NavLink>
             </div>
           </div>

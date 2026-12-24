@@ -18,6 +18,13 @@ import SubcategoriesPage from './pages/SubcategoriesPage';
 import SlidersPage from './pages/SlidersPage';
 import MantrasPage from './pages/MantrasPage';
 import SettingsPage from './pages/SettingsPage';
+import PostersAdminPage from './pages/PostersAdminPage';
+import StatusReelsAdminPage from './pages/StatusReelsAdminPage';
+import TemplesAdminPage from './pages/TemplesAdminPage';
+import QuizAdminPage from './pages/QuizAdminPage';
+import VratKathaAdminPage from './pages/VratKathaAdminPage';
+import BalSanskarAdminPage from './pages/BalSanskarAdminPage';
+import CommunityInsightsPage from './pages/CommunityInsightsPage';
 
 function App() {
   return (
@@ -51,6 +58,13 @@ function App() {
               <Route path="subcategories" element={<SubcategoriesPage />} />
               <Route path="sliders" element={<SlidersPage />} />
               <Route path="mantras" element={<MantrasPage />} />
+              <Route path="posters" element={<PostersAdminPage />} />
+              <Route path="status-reels" element={<StatusReelsAdminPage />} />
+              <Route path="temples" element={<TemplesAdminPage />} />
+              <Route path="quiz" element={<QuizAdminPage />} />
+              <Route path="vrat-katha" element={<VratKathaAdminPage />} />
+              <Route path="bal-sanskar" element={<BalSanskarAdminPage />} />
+              <Route path="insights" element={<CommunityInsightsPage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
 

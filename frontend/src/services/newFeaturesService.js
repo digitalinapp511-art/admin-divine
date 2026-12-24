@@ -1,0 +1,132 @@
+import api from './api';
+import { encodePathSegment } from '../utils/security';
+
+export const posterService = {
+  getAll: async (category = '') => {
+    const query = category && category !== 'All' ? `?category=${encodeURIComponent(category)}` : '';
+    const { data } = await api.get(`/posters${query}`);
+    return data?.posters || data?.data || [];
+  },
+  create: async (payload) => {
+    const { data } = await api.post('/posters', payload);
+    return data;
+  },
+  update: async (id, payload) => {
+    const { data } = await api.put(`/posters/${encodePathSegment(id)}`, payload);
+    return data;
+  },
+  remove: async (id) => {
+    const { data } = await api.delete(`/posters/${encodePathSegment(id)}`);
+    return data;
+  },
+};
+
+export const statusReelService = {
+  getAll: async (deity = '') => {
+    const query = deity && deity !== 'All' ? `?deity=${encodeURIComponent(deity)}` : '';
+    const { data } = await api.get(`/status-reels${query}`);
+    return data?.reels || data?.data || [];
+  },
+  create: async (payload) => {
+    const { data } = await api.post('/status-reels', payload);
+    return data;
+  },
+  remove: async (id) => {
+    const { data } = await api.delete(`/status-reels/${encodePathSegment(id)}`);
+    return data;
+  },
+};
+
+export const templeService = {
+  getAll: async (city = '') => {
+    const query = city && city !== 'All' ? `?city=${encodeURIComponent(city)}` : '';
+    const { data } = await api.get(`/temples${query}`);
+    return data?.temples || data?.data || [];
+  },
+  create: async (payload) => {
+    const { data } = await api.post('/temples', payload);
+    return data;
+  },
+  update: async (id, payload) => {
+    const { data } = await api.put(`/temples/${encodePathSegment(id)}`, payload);
+    return data;
+  },
+  remove: async (id) => {
+    const { data } = await api.delete(`/temples/${encodePathSegment(id)}`);
+    return data;
+  },
+};
+
+export const quizService = {
+  getQuestions: async (category = '') => {
+    const query = category && category !== 'All' ? `?category=${encodeURIComponent(category)}` : '';
+    const { data } = await api.get(`/quiz/questions${query}`);
+    return data?.questions || data?.data || [];
+  },
+  getLeaderboard: async () => {
+    const { data } = await api.get('/quiz/leaderboard');
+    return data?.leaderboard || [];
+  },
+  createQuestion: async (payload) => {
+    const { data } = await api.post('/quiz/questions', payload);
+    return data;
+  },
+  removeQuestion: async (id) => {
+    const { data } = await api.delete(`/quiz/questions/${encodePathSegment(id)}`);
+    return data;
+  },
+};
+
+export const vratKathaService = {
+  getAll: async () => {
+    const { data } = await api.get('/vrat-katha');
+    return data?.vratKathas || data?.data || [];
+  },
+  create: async (payload) => {
+    const { data } = await api.post('/vrat-katha', payload);
+    return data;
+  },
+  update: async (id, payload) => {
+    const { data } = await api.put(`/vrat-katha/${encodePathSegment(id)}`, payload);
+    return data;
+  },
+  remove: async (id) => {
+    const { data } = await api.delete(`/vrat-katha/${encodePathSegment(id)}`);
+    return data;
+  },
+};
+
+export const balSanskarService = {
+  getAll: async (type = '') => {
+    const query = type && type !== 'all' ? `?type=${encodeURIComponent(type)}` : '';
+    const { data } = await api.get(`/bal-sanskar${query}`);
+    return data?.items || data?.data || [];
+  },
+  create: async (payload) => {
+    const { data } = await api.post('/bal-sanskar', payload);
+    return data;
+  },
+  remove: async (id) => {
+    const { data } = await api.delete(`/bal-sanskar/${encodePathSegment(id)}`);
+    return data;
+  },
+};
+
+export const insightsService = {
+  getGlobalJaap: async () => {
+    const { data } = await api.get('/jaap/global');
+    return data?.globalJaap || null;
+  },
+  getChoghadiya: async (city = 'दिल्ली') => {
+    const { data } = await api.get(`/panchang/choghadiya?city=${encodeURIComponent(city)}`);
+    return data;
+  },
+  getMuhurats: async () => {
+    const { data } = await api.get('/panchang/muhurats');
+    return data?.muhurats || [];
+  },
+  calculateKundli: async (payload) => {
+    const { data } = await api.post('/panchang/kundli', payload);
+    return data;
+  },
+};
