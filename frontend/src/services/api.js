@@ -174,10 +174,12 @@ api.interceptors.response.use(
 );
 
 export const extractErrorMessage = (error, fallback = 'Something went wrong. Please try again.') => {
+  const msg = error?.response?.data?.message;
+  const detail = error?.response?.data?.error;
   const raw =
-    error?.response?.data?.message ||
-    error?.response?.data?.error ||
-    error?.message;
+    msg && detail && typeof detail === 'string' && detail !== msg
+      ? `${msg}: ${detail}`
+      : msg || detail || error?.message;
   return sanitizeErrorText(raw, fallback);
 };
 
