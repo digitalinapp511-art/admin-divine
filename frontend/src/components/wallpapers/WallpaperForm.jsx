@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Image as ImageIcon, Loader2, Save, UploadCloud, X } from 'lucide-react';
 import { formatFileSize, validateImageFile } from '../../utils/formatters';
 import { safeMediaUrl, verifyFileMagicBytes } from '../../utils/security';
+import { categoryService } from '../../services/categoryService';
 
 const WallpaperForm = ({
   initialData = null,
@@ -15,6 +16,8 @@ const WallpaperForm = ({
   const activeObjectUrlRef = useRef('');
 
   const [title, setTitle] = useState(initialData?.title || '');
+  const [categoryId, setCategoryId] = useState(initialData?.categoryId || '');
+  const [categories, setCategories] = useState([]);
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(
     safeMediaUrl(initialData?.thumbnailUrl || initialData?.imageUrl || '')
@@ -25,8 +28,16 @@ const WallpaperForm = ({
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
+    categoryService
+      .getAll()
+      .then((res) => setCategories(res?.categories || []))
+      .catch(() => setCategories([]));
+  }, []);
+
+  useEffect(() => {
     if (initialData) {
       setTitle(initialData.title || '');
+      setCategoryId(initialData.categoryId || '');
       setPreviewUrl(safeMediaUrl(initialData.thumbnailUrl || initialData.imageUrl || ''));
     }
   }, [initialData]);
@@ -90,6 +101,9 @@ const WallpaperForm = ({
 
     const formData = new FormData();
     formData.append('title', title.trim());
+    if (categoryId) {
+      formData.append('category', categoryId);
+    }
     if (imageFile) {
       formData.append('image', imageFile);
     }
@@ -122,6 +136,28 @@ const WallpaperForm = ({
               className="divine-input"
               required
             />
+          </div>
+
+          <div>
+            <label htmlFor="wallpaper-category" className="mb-1.5 block text-sm font-medium text-[#FEDB7A]">
+              Category (भगवान श्रेणी)
+            </label>
+            <select
+              id="wallpaper-category"
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className="divine-input bg-[#1B0B28]"
+            >
+              <option value="">-- Select Category (Optional) --</option>
+              {categories.map((cat) => (
+                <option key={cat._id || cat.id} value={cat._id || cat.id}>
+                  {cat.title || cat.name}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-[11px] text-[#C8B6D8]/70">
+              All categories added in the Categories section appear here automatically.
+            </p>
           </div>
 
           <div className="rounded-xl border border-[#E9A832]/15 bg-[#1A0B26]/65 p-4 text-xs leading-relaxed text-[#C8B6D8]/85">

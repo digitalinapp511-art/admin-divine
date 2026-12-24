@@ -17,6 +17,7 @@ const WallpaperTable = ({
             <tr className="border-b border-[#E9A832]/15 bg-[#1A0B26]/65 text-xs font-semibold uppercase tracking-wider text-[#FEDB7A]">
               <th className="px-5 py-3.5">Thumbnail</th>
               <th className="px-5 py-3.5">Title</th>
+              <th className="px-5 py-3.5">Category</th>
               <th className="px-5 py-3.5">Upload Date</th>
               <th className="px-5 py-3.5 text-right">Actions</th>
             </tr>
@@ -57,6 +58,16 @@ const WallpaperTable = ({
                       <p className="mt-0.5 truncate max-w-[300px] text-xs text-[#C8B6D8]/65">
                         {item.image.public_id}
                       </p>
+                    )}
+                  </td>
+
+                  <td className="px-5 py-3.5 text-xs">
+                    {item.categoryName ? (
+                      <span className="inline-flex rounded-full border border-[#E9A832]/30 bg-[#E9A832]/15 px-2.5 py-0.5 font-semibold text-[#FEDB7A]">
+                        {item.categoryName}
+                      </span>
+                    ) : (
+                      <span className="text-[#C8B6D8]/50">Uncategorized</span>
                     )}
                   </td>
 

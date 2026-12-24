@@ -2,12 +2,20 @@ import api, { isMockApiEnabled } from './api';
 import { mockApi } from './mockStore';
 import { encodePathSegment } from '../utils/security';
 
-export const normalizeWallpaper = (item = {}) => ({
-  ...item,
-  title: item.title || '',
-  imageUrl: item.image?.url || item.imageUrl || '',
-  thumbnailUrl: item.thumbnailUrl || item.image?.url || item.imageUrl || '',
-});
+export const normalizeWallpaper = (item = {}) => {
+  const catObj = item.category && typeof item.category === 'object' ? item.category : null;
+  const categoryId = catObj?._id || (typeof item.category === 'string' ? item.category : '') || item.categoryId || '';
+  const categoryName = catObj?.title || catObj?.name || item.categoryName || '';
+
+  return {
+    ...item,
+    title: item.title || '',
+    categoryId,
+    categoryName,
+    imageUrl: item.image?.url || item.imageUrl || '',
+    thumbnailUrl: item.thumbnailUrl || item.image?.url || item.imageUrl || '',
+  };
+};
 
 export const wallpaperService = {
   getAll: async (params = {}) => {
@@ -22,7 +30,11 @@ export const wallpaperService = {
 
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      list = list.filter((item) => item.title.toLowerCase().includes(q));
+      list = list.filter(
+        (item) =>
+          item.title.toLowerCase().includes(q) ||
+          (item.categoryName || '').toLowerCase().includes(q)
+      );
     }
 
     const total = list.length;
