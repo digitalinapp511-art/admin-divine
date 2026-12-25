@@ -36,7 +36,7 @@ const ToastContainer = () => {
 
   return (
     <div
-      className="fixed right-4 top-4 z-[100] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3 pointer-events-none"
+      className="fixed bottom-4 right-4 z-[100] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3 pointer-events-none"
       role="region"
       aria-label="Notifications"
     >

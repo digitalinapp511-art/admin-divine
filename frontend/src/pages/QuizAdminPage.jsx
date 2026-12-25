@@ -173,7 +173,12 @@ const QuizAdminPage = () => {
           </form>
 
           <div className="space-y-3">
-            {questions.map((q) => (
+            {questions.length === 0 ? (
+              <div className="rounded-2xl border border-white/10 bg-[#230E34]/60 p-8 text-center text-sm text-[#C8B6D8]">
+                No quiz questions found yet. Add your first question above.
+              </div>
+            ) : (
+              questions.map((q) => (
               <div
                 key={q._id}
                 className="rounded-2xl border border-white/10 bg-[#230E34] p-4"
@@ -208,7 +213,8 @@ const QuizAdminPage = () => {
                   ))}
                 </div>
               </div>
-            ))}
+              ))
+            )}
           </div>
         </>
       ) : (

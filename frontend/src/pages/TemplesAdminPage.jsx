@@ -167,6 +167,10 @@ const TemplesAdminPage = () => {
 
       {loading ? (
         <p className="text-sm text-[#C8B6D8]">Loading temples...</p>
+      ) : temples.length === 0 ? (
+        <div className="rounded-2xl border border-white/10 bg-[#230E34]/60 p-8 text-center text-sm text-[#C8B6D8]">
+          No temples found yet. Add your first live darshan temple above.
+        </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {temples.map((t) => (

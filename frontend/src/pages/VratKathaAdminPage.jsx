@@ -161,7 +161,12 @@ const VratKathaAdminPage = () => {
       </form>
 
       <div className="space-y-3">
-        {items.map((item) => (
+        {items.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-[#230E34]/60 p-8 text-center text-sm text-[#C8B6D8]">
+            No vrat kathas found yet. Save your first vrat katha above.
+          </div>
+        ) : (
+          items.map((item) => (
           <div
             key={item._id}
             className="rounded-2xl border border-[#E9A832]/20 bg-[#230E34] p-4"
@@ -204,7 +209,8 @@ const VratKathaAdminPage = () => {
             </div>
             <p className="mt-2 line-clamp-2 text-xs text-white/80">{item.katha}</p>
           </div>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );

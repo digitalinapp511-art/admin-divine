@@ -16,6 +16,13 @@ const routeMeta = [
   { prefix: '/subcategories', title: 'Subcategory Management', subtitle: 'Organize subcategories linked to main categories' },
   { prefix: '/sliders', title: 'Home Sliders', subtitle: 'Manage promotional banners and featured darshan sliders' },
   { prefix: '/mantras', title: 'Sacred Mantras', subtitle: 'Create, read and update devotional mantras' },
+  { prefix: '/posters', title: 'Poster Templates', subtitle: 'Manage Suvichar & festival templates for Flutter Poster Maker' },
+  { prefix: '/status-reels', title: 'Status Reels', subtitle: 'Publish vertical devotional WhatsApp status cards' },
+  { prefix: '/temples', title: 'Live Darshan Temples', subtitle: 'Manage temple timings, aarti schedules & live stream links' },
+  { prefix: '/quiz', title: 'Dharmik Quiz', subtitle: 'Manage quiz questions and view devotee leaderboard' },
+  { prefix: '/vrat-katha', title: 'Vrat Katha & Puja Vidhi', subtitle: 'Manage vrat stories, vidhi steps & samagri checklists' },
+  { prefix: '/bal-sanskar', title: 'Bal Sanskar Corner', subtitle: 'Manage Sanskrit shlokas and moral stories for kids' },
+  { prefix: '/insights', title: 'Global Jaap & Panchang', subtitle: 'Community counter, Choghadiya, Muhurats & Kundli API' },
   { prefix: '/settings', title: 'Admin Settings', subtitle: 'Session status & Divine Bhakti live API connection' },
 ];
 

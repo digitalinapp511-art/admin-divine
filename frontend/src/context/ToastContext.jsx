@@ -12,7 +12,12 @@ export const ToastProvider = ({ children }) => {
   const addToast = useCallback(
     ({ type = 'info', title, message, duration = 4200 }) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      setToasts((prev) => [...prev, { id, type, title, message }]);
+      setToasts((prev) => {
+        if (prev.some((t) => t.type === type && t.message === message)) {
+          return prev;
+        }
+        return [...prev.slice(-3), { id, type, title, message }];
+      });
 
       if (duration > 0) {
         setTimeout(() => {

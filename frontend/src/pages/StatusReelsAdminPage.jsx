@@ -127,6 +127,10 @@ const StatusReelsAdminPage = () => {
 
       {loading ? (
         <p className="text-sm text-[#C8B6D8]">Loading status reels...</p>
+      ) : reels.length === 0 ? (
+        <div className="rounded-2xl border border-white/10 bg-[#230E34]/60 p-8 text-center text-sm text-[#C8B6D8]">
+          No status reels found yet. Add your first devotional reel above.
+        </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {reels.map((r) => (

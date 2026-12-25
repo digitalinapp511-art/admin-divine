@@ -83,7 +83,7 @@ const CommunityInsightsPage = () => {
         <p className="text-sm text-[#C8B6D8]">Loading live insights...</p>
       ) : (
         <>
-          {globalJaap && (
+          {globalJaap ? (
             <div className="rounded-2xl border border-[#E9A832]/30 bg-gradient-to-br from-[#3E1858] to-[#1F0C2E] p-6">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#F6A23B]">
                 <Flame className="h-4 w-4" /> सामूहिक राम नाम महा-संकल्प
@@ -104,6 +104,10 @@ const CommunityInsightsPage = () => {
                 {progressPct}% complete • {Number(globalJaap.contributorsCount).toLocaleString('en-IN')} devotees contributing
               </p>
             </div>
+          ) : (
+            <div className="rounded-2xl border border-[#E9A832]/20 bg-[#230E34]/60 p-5 text-sm text-[#C8B6D8]">
+              Global Jaap counter is unavailable until the updated backend is deployed on Hostinger.
+            </div>
           )}
 
           <div className="grid gap-6 lg:grid-cols-2">
@@ -123,19 +127,25 @@ const CommunityInsightsPage = () => {
                 </select>
               </div>
               <div className="space-y-2">
-                {(choghadiya?.slots || []).map((s, idx) => (
-                  <div
-                    key={idx}
-                    className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm ${
-                      s.isActive
-                        ? 'border border-[#E9A832] bg-[#E9A832]/15 text-[#FEDB7A]'
-                        : 'bg-white/5 text-white/85'
-                    }`}
-                  >
-                    <span>{s.name}</span>
-                    <span className="text-xs text-[#C8B6D8]">{s.slot}</span>
-                  </div>
-                ))}
+                {(choghadiya?.slots || []).length === 0 ? (
+                  <p className="rounded-xl bg-white/5 px-3.5 py-4 text-center text-xs text-[#C8B6D8]">
+                    Choghadiya slots unavailable (check backend deployment).
+                  </p>
+                ) : (
+                  (choghadiya?.slots || []).map((s, idx) => (
+                    <div
+                      key={idx}
+                      className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm ${
+                        s.isActive
+                          ? 'border border-[#E9A832] bg-[#E9A832]/15 text-[#FEDB7A]'
+                          : 'bg-white/5 text-white/85'
+                      }`}
+                    >
+                      <span>{s.name}</span>
+                      <span className="text-xs text-[#C8B6D8]">{s.slot}</span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
 
@@ -143,14 +153,20 @@ const CommunityInsightsPage = () => {
               <div className="rounded-2xl border border-white/10 bg-[#230E34] p-5">
                 <h2 className="mb-3 text-base font-bold text-[#FEDB7A]">Upcoming Shubh Muhurats</h2>
                 <div className="space-y-2.5">
-                  {muhurats.map((m, idx) => (
-                    <div key={idx} className="rounded-xl bg-white/5 px-4 py-3">
-                      <p className="font-semibold text-white">{m.category}</p>
-                      <p className="mt-0.5 text-xs text-[#E9A832]">
-                        {(m.dates || []).join(' • ')}
-                      </p>
-                    </div>
-                  ))}
+                  {muhurats.length === 0 ? (
+                    <p className="rounded-xl bg-white/5 px-4 py-4 text-center text-xs text-[#C8B6D8]">
+                      Shubh Muhurats unavailable (check backend deployment).
+                    </p>
+                  ) : (
+                    muhurats.map((m, idx) => (
+                      <div key={idx} className="rounded-xl bg-white/5 px-4 py-3">
+                        <p className="font-semibold text-white">{m.category}</p>
+                        <p className="mt-0.5 text-xs text-[#E9A832]">
+                          {(m.dates || []).join(' • ')}
+                        </p>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
 
