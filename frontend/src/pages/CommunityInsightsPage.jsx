@@ -1,22 +1,29 @@
 import React, { useEffect, useState } from 'react';
-import { Flame, Globe, RefreshCw, Sun } from 'lucide-react';
+import { Flame, Globe, RefreshCw, Sparkles, Sun } from 'lucide-react';
 import { insightsService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
+
+const CITIES = ['दिल्ली', 'मुंबई', 'जयपुर', 'लखनऊ', 'वाराणसी', 'इंदौर'];
 
 const CommunityInsightsPage = () => {
   const { toast } = useToast();
   const [globalJaap, setGlobalJaap] = useState(null);
   const [choghadiya, setChoghadiya] = useState(null);
   const [muhurats, setMuhurats] = useState([]);
+  const [city, setCity] = useState('दिल्ली');
   const [loading, setLoading] = useState(true);
 
-  const loadAll = async () => {
+  const [kundliName, setKundliName] = useState('भक्त');
+  const [kundliDob, setKundliDob] = useState('1998-05-14');
+  const [kundliResult, setKundliResult] = useState(null);
+
+  const loadAll = async (selectedCity = city) => {
     setLoading(true);
     try {
       const [gj, ch, mh] = await Promise.all([
         insightsService.getGlobalJaap(),
-        insightsService.getChoghadiya(),
+        insightsService.getChoghadiya(selectedCity),
         insightsService.getMuhurats(),
       ]);
       setGlobalJaap(gj);
@@ -30,8 +37,22 @@ const CommunityInsightsPage = () => {
   };
 
   useEffect(() => {
-    loadAll();
-  }, []);
+    loadAll(city);
+  }, [city]);
+
+  const handleCalculateKundli = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await insightsService.calculateKundli({
+        name: kundliName.trim() || 'भक्त',
+        dob: kundliDob,
+      });
+      setKundliResult(res?.kundli || null);
+      toast.success('Kundli calculated via backend API!');
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Kundli calculation failed'));
+    }
+  };
 
   const progressPct = globalJaap
     ? Math.min(100, Math.round((globalJaap.totalCount / globalJaap.targetCount) * 100))
@@ -43,15 +64,15 @@ const CommunityInsightsPage = () => {
         <div>
           <h1 className="flex items-center gap-2.5 text-2xl font-bold text-[#FEDB7A]">
             <Globe className="h-6 w-6 text-[#E9A832]" />
-            Global Jaap &amp; Panchang Live
+            Global Jaap, Panchang &amp; Kundli
           </h1>
           <p className="mt-1 text-sm text-[#C8B6D8]">
-            Monitor the community Ram Naam counter, Choghadiya slots, and Muhurats.
+            Monitor the community Ram Naam counter, Choghadiya slots, Muhurats, and test Kundli API.
           </p>
         </div>
         <button
           type="button"
-          onClick={loadAll}
+          onClick={() => loadAll(city)}
           className="flex items-center gap-2 rounded-xl border border-[#E9A832]/30 bg-white/5 px-4 py-2 text-sm text-[#FEDB7A]"
         >
           <RefreshCw className="h-4 w-4" /> Refresh
@@ -87,9 +108,20 @@ const CommunityInsightsPage = () => {
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="rounded-2xl border border-white/10 bg-[#230E34] p-5">
-              <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-[#FEDB7A]">
-                <Sun className="h-4 w-4 text-[#E9A832]" /> Today&apos;s Choghadiya ({choghadiya?.city})
-              </h2>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-base font-bold text-[#FEDB7A]">
+                  <Sun className="h-4 w-4 text-[#E9A832]" /> Choghadiya ({choghadiya?.city || city})
+                </h2>
+                <select
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="rounded-lg border border-white/10 bg-[#1B0B28] px-2.5 py-1 text-xs text-white"
+                >
+                  {CITIES.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
               <div className="space-y-2">
                 {(choghadiya?.slots || []).map((s, idx) => (
                   <div
@@ -107,18 +139,54 @@ const CommunityInsightsPage = () => {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#230E34] p-5">
-              <h2 className="mb-3 text-base font-bold text-[#FEDB7A]">Upcoming Shubh Muhurats</h2>
-              <div className="space-y-2.5">
-                {muhurats.map((m, idx) => (
-                  <div key={idx} className="rounded-xl bg-white/5 px-4 py-3">
-                    <p className="font-semibold text-white">{m.category}</p>
-                    <p className="mt-0.5 text-xs text-[#E9A832]">
-                      {(m.dates || []).join(' • ')}
-                    </p>
-                  </div>
-                ))}
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-white/10 bg-[#230E34] p-5">
+                <h2 className="mb-3 text-base font-bold text-[#FEDB7A]">Upcoming Shubh Muhurats</h2>
+                <div className="space-y-2.5">
+                  {muhurats.map((m, idx) => (
+                    <div key={idx} className="rounded-xl bg-white/5 px-4 py-3">
+                      <p className="font-semibold text-white">{m.category}</p>
+                      <p className="mt-0.5 text-xs text-[#E9A832]">
+                        {(m.dates || []).join(' • ')}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
+
+              <form onSubmit={handleCalculateKundli} className="space-y-3 rounded-2xl border border-[#E9A832]/25 bg-[#230E34] p-5">
+                <h2 className="flex items-center gap-2 text-base font-bold text-[#FEDB7A]">
+                  <Sparkles className="h-4 w-4 text-[#E9A832]" /> Kundli API Tester
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    value={kundliName}
+                    onChange={(e) => setKundliName(e.target.value)}
+                    placeholder="Name"
+                    className="rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white"
+                  />
+                  <input
+                    type="date"
+                    value={kundliDob}
+                    onChange={(e) => setKundliDob(e.target.value)}
+                    className="rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-4 py-2 text-xs font-semibold text-[#1A0B26]"
+                >
+                  Calculate Rashi (POST /panchang/kundli)
+                </button>
+                {kundliResult && (
+                  <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-xs text-white">
+                    <p className="font-bold text-[#FEDB7A]">{kundliResult.rashi}</p>
+                    <p className="mt-1">ग्रह: {kundliResult.planet} • रंग: {kundliResult.color} • अंक: {kundliResult.number} • दिन: {kundliResult.day}</p>
+                    <p className="mt-1 text-emerald-200">{kundliResult.mantra}</p>
+                  </div>
+                )}
+              </form>
             </div>
           </div>
         </>

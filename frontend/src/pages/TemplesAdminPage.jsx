@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Landmark, MapPin, Plus, Trash2 } from 'lucide-react';
+import { Edit3, Landmark, MapPin, Plus, Trash2 } from 'lucide-react';
 import { templeService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
@@ -19,6 +19,7 @@ const TemplesAdminPage = () => {
   const { toast } = useToast();
   const [temples, setTemples] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(INITIAL_FORM);
 
   const loadTemples = async () => {
@@ -43,12 +44,18 @@ const TemplesAdminPage = () => {
       return;
     }
     try {
-      await templeService.create(form);
-      toast.success('Temple added successfully!');
+      if (editingId) {
+        await templeService.update(editingId, form);
+        toast.success('Temple updated!');
+      } else {
+        await templeService.create(form);
+        toast.success('Temple added successfully!');
+      }
+      setEditingId(null);
       setForm(INITIAL_FORM);
       await loadTemples();
     } catch (err) {
-      toast.error(extractErrorMessage(err, 'Could not add temple'));
+      toast.error(extractErrorMessage(err, 'Could not save temple'));
     }
   };
 
@@ -136,12 +143,24 @@ const TemplesAdminPage = () => {
           onChange={(e) => setForm({ ...form, liveUrl: e.target.value })}
           className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white focus:border-[#E9A832] focus:outline-none"
         />
-        <div className="flex justify-end md:col-span-2">
+        <div className="flex justify-end gap-2 md:col-span-2">
+          {editingId && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingId(null);
+                setForm(INITIAL_FORM);
+              }}
+              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-[#C8B6D8]"
+            >
+              Cancel Edit
+            </button>
+          )}
           <button
             type="submit"
             className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26]"
           >
-            <Plus className="h-4 w-4" /> Add Temple
+            <Plus className="h-4 w-4" /> {editingId ? 'Update Temple' : 'Add Temple'}
           </button>
         </div>
       </form>
@@ -172,13 +191,35 @@ const TemplesAdminPage = () => {
                 </p>
                 <p className="text-xs text-white/75">{t.timing}</p>
                 <p className="text-xs text-[#E9A832]">Next Aarti: {t.nextAarti}</p>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(t._id)}
-                  className="mt-1 inline-flex items-center gap-1 text-xs text-rose-300 hover:underline"
-                >
-                  <Trash2 className="h-3.5 w-3.5" /> Remove
-                </button>
+                <div className="mt-1 flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingId(t._id);
+                      setForm({
+                        name: t.name || '',
+                        city: t.city || '',
+                        state: t.state || '',
+                        timing: t.timing || '',
+                        nextAarti: t.nextAarti || '',
+                        imageUrl: t.imageUrl || '',
+                        liveUrl: t.liveUrl || '',
+                        status: t.status || 'OPEN',
+                      });
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="inline-flex items-center gap-1 text-xs text-[#FEDB7A] hover:underline"
+                  >
+                    <Edit3 className="h-3.5 w-3.5" /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(t._id)}
+                    className="inline-flex items-center gap-1 text-xs text-rose-300 hover:underline"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Remove
+                  </button>
+                </div>
               </div>
             </div>
           ))}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Palette, Plus, Trash2, RefreshCw } from 'lucide-react';
+import { Edit3, Palette, Plus, Trash2, RefreshCw } from 'lucide-react';
 import { posterService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
@@ -18,6 +18,7 @@ const PostersAdminPage = () => {
   const [posters, setPosters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(INITIAL_FORM);
 
   const loadPosters = async () => {
@@ -44,12 +45,19 @@ const PostersAdminPage = () => {
     }
     setSaving(true);
     try {
-      await posterService.create({ ...form, order: Number(form.order) || 0 });
-      toast.success('Poster template added successfully!');
+      const payload = { ...form, order: Number(form.order) || 0 };
+      if (editingId) {
+        await posterService.update(editingId, payload);
+        toast.success('Poster template updated!');
+      } else {
+        await posterService.create(payload);
+        toast.success('Poster template added successfully!');
+      }
+      setEditingId(null);
       setForm(INITIAL_FORM);
       await loadPosters();
     } catch (err) {
-      toast.error(extractErrorMessage(err, 'Could not add poster template'));
+      toast.error(extractErrorMessage(err, 'Could not save poster template'));
     } finally {
       setSaving(false);
     }
@@ -132,14 +140,26 @@ const PostersAdminPage = () => {
           onChange={(e) => setForm({ ...form, quote: e.target.value })}
           className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white placeholder-[#C8B6D8]/50 focus:border-[#E9A832] focus:outline-none md:col-span-2"
         />
-        <div className="flex justify-end md:col-span-2">
+        <div className="flex justify-end gap-2 md:col-span-2">
+          {editingId && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingId(null);
+                setForm(INITIAL_FORM);
+              }}
+              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-[#C8B6D8]"
+            >
+              Cancel Edit
+            </button>
+          )}
           <button
             type="submit"
             disabled={saving}
             className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26] shadow-gold hover:opacity-95 disabled:opacity-60"
           >
             <Plus className="h-4 w-4" />
-            {saving ? 'Saving...' : 'Add Poster Template'}
+            {saving ? 'Saving...' : editingId ? 'Update Poster Template' : 'Add Poster Template'}
           </button>
         </div>
       </form>
@@ -170,13 +190,33 @@ const PostersAdminPage = () => {
                       {p.category} • {p.frameStyle}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(p._id)}
-                    className="rounded-lg p-1.5 text-rose-300 hover:bg-rose-500/20"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingId(p._id);
+                        setForm({
+                          title: p.title || '',
+                          quote: p.quote || '',
+                          category: p.category || 'Suvichar',
+                          imageUrl: p.imageUrl || '',
+                          frameStyle: p.frameStyle || 'royal_gold',
+                          order: p.order || 0,
+                        });
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="rounded-lg p-1.5 text-[#FEDB7A] hover:bg-white/10"
+                    >
+                      <Edit3 className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(p._id)}
+                      className="rounded-lg p-1.5 text-rose-300 hover:bg-rose-500/20"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
                 <p className="text-xs leading-relaxed text-white/80">{p.quote}</p>
               </div>

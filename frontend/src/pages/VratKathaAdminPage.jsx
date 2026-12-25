@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BookMarked, Plus, Trash2 } from 'lucide-react';
+import { BookMarked, Edit3, Plus, Trash2 } from 'lucide-react';
 import { vratKathaService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
@@ -17,6 +17,7 @@ const INITIAL_FORM = {
 const VratKathaAdminPage = () => {
   const { toast } = useToast();
   const [items, setItems] = useState([]);
+  const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(INITIAL_FORM);
 
   const loadItems = async () => {
@@ -38,7 +39,7 @@ const VratKathaAdminPage = () => {
       return;
     }
     try {
-      await vratKathaService.create({
+      const payload = {
         slug: form.slug.trim(),
         title: form.title.trim(),
         day: form.day.trim(),
@@ -46,12 +47,19 @@ const VratKathaAdminPage = () => {
         katha: form.katha.trim(),
         vidhi: form.vidhiText.split('\n').map((s) => s.trim()).filter(Boolean),
         samagri: form.samagriText.split(',').map((s) => s.trim()).filter(Boolean),
-      });
-      toast.success('Vrat katha added!');
+      };
+      if (editingId) {
+        await vratKathaService.update(editingId, payload);
+        toast.success('Vrat katha updated!');
+      } else {
+        await vratKathaService.create(payload);
+        toast.success('Vrat katha added!');
+      }
+      setEditingId(null);
       setForm(INITIAL_FORM);
       await loadItems();
     } catch (err) {
-      toast.error(extractErrorMessage(err, 'Could not add vrat katha'));
+      toast.error(extractErrorMessage(err, 'Could not save vrat katha'));
     }
   };
 
@@ -130,12 +138,24 @@ const VratKathaAdminPage = () => {
           onChange={(e) => setForm({ ...form, samagriText: e.target.value })}
           className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white"
         />
-        <div className="flex justify-end md:col-span-2">
+        <div className="flex justify-end gap-2 md:col-span-2">
+          {editingId && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingId(null);
+                setForm(INITIAL_FORM);
+              }}
+              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-[#C8B6D8]"
+            >
+              Cancel Edit
+            </button>
+          )}
           <button
             type="submit"
             className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26]"
           >
-            <Plus className="h-4 w-4" /> Save Vrat Katha
+            <Plus className="h-4 w-4" /> {editingId ? 'Update Vrat Katha' : 'Save Vrat Katha'}
           </button>
         </div>
       </form>
@@ -153,13 +173,34 @@ const VratKathaAdminPage = () => {
                   {item.day} • {item.slug} • {(item.samagri || []).length} samagri items
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => handleDelete(item._id)}
-                className="rounded-lg p-1.5 text-rose-300 hover:bg-rose-500/20"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
+              <div className="flex gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingId(item._id);
+                    setForm({
+                      slug: item.slug || '',
+                      title: item.title || '',
+                      day: item.day || '',
+                      imageUrl: item.imageUrl || '',
+                      katha: item.katha || '',
+                      vidhiText: (item.vidhi || []).join('\n'),
+                      samagriText: (item.samagri || []).join(', '),
+                    });
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="rounded-lg p-1.5 text-[#FEDB7A] hover:bg-white/10"
+                >
+                  <Edit3 className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(item._id)}
+                  className="rounded-lg p-1.5 text-rose-300 hover:bg-rose-500/20"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             </div>
             <p className="mt-2 line-clamp-2 text-xs text-white/80">{item.katha}</p>
           </div>
