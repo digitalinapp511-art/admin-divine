@@ -3,6 +3,7 @@ import { Clapperboard, Heart, Plus, Trash2 } from 'lucide-react';
 import { statusReelService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import ImageUploadField from '../components/common/ImageUploadField';
 
 const INITIAL_FORM = {
   title: '',
@@ -16,6 +17,7 @@ const StatusReelsAdminPage = () => {
   const { toast } = useToast();
   const [reels, setReels] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [form, setForm] = useState(INITIAL_FORM);
 
   const loadReels = async () => {
@@ -36,7 +38,7 @@ const StatusReelsAdminPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.title.trim() || !form.quote.trim() || !form.imageUrl.trim()) {
-      toast.error('Title, quote, and image URL are required');
+      toast.error('Title, quote, and uploaded image are required');
       return;
     }
     try {
@@ -94,19 +96,20 @@ const StatusReelsAdminPage = () => {
           <option value="Durga">Durga</option>
           <option value="Ganesha">Ganesha</option>
         </select>
-        <input
-          type="text"
-          placeholder="Image URL"
+        <ImageUploadField
+          label="Reel Cover Image"
+          required
           value={form.imageUrl}
-          onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white focus:border-[#E9A832] focus:outline-none"
+          onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
+          onUploadingChange={setUploadingImage}
+          className="md:col-span-2"
         />
         <input
           type="text"
           placeholder="Audio URL (optional)"
           value={form.audioUrl}
           onChange={(e) => setForm({ ...form, audioUrl: e.target.value })}
-          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white focus:border-[#E9A832] focus:outline-none"
+          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white focus:border-[#E9A832] focus:outline-none md:col-span-2"
         />
         <textarea
           rows={2}
@@ -118,7 +121,8 @@ const StatusReelsAdminPage = () => {
         <div className="flex justify-end md:col-span-2">
           <button
             type="submit"
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26]"
+            disabled={uploadingImage}
+            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26] disabled:opacity-60"
           >
             <Plus className="h-4 w-4" /> Publish Reel
           </button>

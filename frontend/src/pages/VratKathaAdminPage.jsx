@@ -3,6 +3,7 @@ import { BookMarked, Edit3, Plus, Trash2 } from 'lucide-react';
 import { vratKathaService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import ImageUploadField from '../components/common/ImageUploadField';
 
 const INITIAL_FORM = {
   slug: '',
@@ -17,6 +18,7 @@ const INITIAL_FORM = {
 const VratKathaAdminPage = () => {
   const { toast } = useToast();
   const [items, setItems] = useState([]);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(INITIAL_FORM);
 
@@ -108,14 +110,14 @@ const VratKathaAdminPage = () => {
           placeholder="Day (e.g. प्रत्येक सोमवार)"
           value={form.day}
           onChange={(e) => setForm({ ...form, day: e.target.value })}
-          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white"
+          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white md:col-span-2"
         />
-        <input
-          type="text"
-          placeholder="Image URL (optional)"
+        <ImageUploadField
+          label="Vrat Katha Cover Image (optional)"
           value={form.imageUrl}
-          onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white"
+          onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
+          onUploadingChange={setUploadingImage}
+          className="md:col-span-2"
         />
         <textarea
           rows={3}
@@ -153,7 +155,8 @@ const VratKathaAdminPage = () => {
           )}
           <button
             type="submit"
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26]"
+            disabled={uploadingImage}
+            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26] disabled:opacity-60"
           >
             <Plus className="h-4 w-4" /> {editingId ? 'Update Vrat Katha' : 'Save Vrat Katha'}
           </button>
@@ -171,12 +174,21 @@ const VratKathaAdminPage = () => {
             key={item._id}
             className="rounded-2xl border border-[#E9A832]/20 bg-[#230E34] p-4"
           >
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="font-semibold text-[#FEDB7A]">{item.title}</h3>
-                <p className="text-xs text-[#C8B6D8]">
-                  {item.day} • {item.slug} • {(item.samagri || []).length} samagri items
-                </p>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                {item.imageUrl && (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="h-14 w-14 shrink-0 rounded-xl object-cover border border-white/10"
+                  />
+                )}
+                <div className="min-w-0">
+                  <h3 className="truncate font-semibold text-[#FEDB7A]">{item.title}</h3>
+                  <p className="text-xs text-[#C8B6D8]">
+                    {item.day} • {item.slug} • {(item.samagri || []).length} samagri items
+                  </p>
+                </div>
               </div>
               <div className="flex gap-1">
                 <button

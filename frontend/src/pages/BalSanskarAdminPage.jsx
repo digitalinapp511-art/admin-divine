@@ -3,6 +3,7 @@ import { Baby, Plus, Trash2 } from 'lucide-react';
 import { balSanskarService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import ImageUploadField from '../components/common/ImageUploadField';
 
 const INITIAL_FORM = {
   type: 'shloka',
@@ -17,6 +18,7 @@ const INITIAL_FORM = {
 const BalSanskarAdminPage = () => {
   const { toast } = useToast();
   const [items, setItems] = useState([]);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [form, setForm] = useState(INITIAL_FORM);
 
   const loadItems = async () => {
@@ -107,19 +109,19 @@ const BalSanskarAdminPage = () => {
           </>
         ) : (
           <>
-            <input
-              type="text"
-              placeholder="Story Image URL"
+            <ImageUploadField
+              label="Story Image (optional)"
               value={form.imageUrl}
-              onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-              className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white"
+              onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
+              onUploadingChange={setUploadingImage}
+              className="md:col-span-2"
             />
             <input
               type="text"
               placeholder="Moral / सीख"
               value={form.moral}
               onChange={(e) => setForm({ ...form, moral: e.target.value })}
-              className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white"
+              className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white md:col-span-2"
             />
             <textarea
               rows={3}
@@ -133,7 +135,8 @@ const BalSanskarAdminPage = () => {
         <div className="flex justify-end md:col-span-2">
           <button
             type="submit"
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26]"
+            disabled={uploadingImage}
+            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26] disabled:opacity-60"
           >
             <Plus className="h-4 w-4" /> Add Item
           </button>
@@ -151,6 +154,13 @@ const BalSanskarAdminPage = () => {
             key={item._id}
             className="rounded-2xl border border-[#E9A832]/20 bg-[#230E34] p-4"
           >
+            {item.imageUrl && (
+              <img
+                src={item.imageUrl}
+                alt={item.title}
+                className="mb-3 h-36 w-full rounded-xl object-cover border border-white/10"
+              />
+            )}
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="rounded-full bg-[#E9A832]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#FEDB7A]">

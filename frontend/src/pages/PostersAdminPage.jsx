@@ -3,6 +3,7 @@ import { Edit3, Palette, Plus, Trash2, RefreshCw } from 'lucide-react';
 import { posterService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import ImageUploadField from '../components/common/ImageUploadField';
 
 const INITIAL_FORM = {
   title: '',
@@ -18,6 +19,7 @@ const PostersAdminPage = () => {
   const [posters, setPosters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(INITIAL_FORM);
 
@@ -40,7 +42,7 @@ const PostersAdminPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.title.trim() || !form.quote.trim() || !form.imageUrl.trim()) {
-      toast.error('Title, quote, and image URL are required');
+      toast.error('Title, quote, and uploaded image are required');
       return;
     }
     setSaving(true);
@@ -103,14 +105,15 @@ const PostersAdminPage = () => {
           placeholder="Template title (e.g. Subh Prabhat Ram)"
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
-          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white placeholder-[#C8B6D8]/50 focus:border-[#E9A832] focus:outline-none"
+          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white placeholder-[#C8B6D8]/50 focus:border-[#E9A832] focus:outline-none md:col-span-2"
         />
-        <input
-          type="text"
-          placeholder="Image URL (https://...)"
+        <ImageUploadField
+          label="Poster Image"
+          required
           value={form.imageUrl}
-          onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white placeholder-[#C8B6D8]/50 focus:border-[#E9A832] focus:outline-none"
+          onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
+          onUploadingChange={setUploadingImage}
+          className="md:col-span-2"
         />
         <select
           value={form.category}
@@ -155,7 +158,7 @@ const PostersAdminPage = () => {
           )}
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || uploadingImage}
             className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26] shadow-gold hover:opacity-95 disabled:opacity-60"
           >
             <Plus className="h-4 w-4" />

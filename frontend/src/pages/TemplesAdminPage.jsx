@@ -3,6 +3,7 @@ import { Edit3, Landmark, MapPin, Plus, Trash2 } from 'lucide-react';
 import { templeService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import ImageUploadField from '../components/common/ImageUploadField';
 
 const INITIAL_FORM = {
   name: '',
@@ -19,6 +20,7 @@ const TemplesAdminPage = () => {
   const { toast } = useToast();
   const [temples, setTemples] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(INITIAL_FORM);
 
@@ -40,7 +42,7 @@ const TemplesAdminPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name || !form.city || !form.state || !form.imageUrl) {
-      toast.error('Name, city, state, and image URL are required');
+      toast.error('Name, city, state, and uploaded image are required');
       return;
     }
     try {
@@ -129,19 +131,20 @@ const TemplesAdminPage = () => {
           onChange={(e) => setForm({ ...form, nextAarti: e.target.value })}
           className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white focus:border-[#E9A832] focus:outline-none"
         />
-        <input
-          type="text"
-          placeholder="Image URL"
+        <ImageUploadField
+          label="Temple Image"
+          required
           value={form.imageUrl}
-          onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white focus:border-[#E9A832] focus:outline-none"
+          onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
+          onUploadingChange={setUploadingImage}
+          className="md:col-span-2"
         />
         <input
           type="text"
           placeholder="Live Stream URL (optional)"
           value={form.liveUrl}
           onChange={(e) => setForm({ ...form, liveUrl: e.target.value })}
-          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white focus:border-[#E9A832] focus:outline-none"
+          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white focus:border-[#E9A832] focus:outline-none md:col-span-2"
         />
         <div className="flex justify-end gap-2 md:col-span-2">
           {editingId && (
@@ -158,7 +161,8 @@ const TemplesAdminPage = () => {
           )}
           <button
             type="submit"
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26]"
+            disabled={uploadingImage}
+            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26] disabled:opacity-60"
           >
             <Plus className="h-4 w-4" /> {editingId ? 'Update Temple' : 'Add Temple'}
           </button>

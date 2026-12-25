@@ -1,6 +1,19 @@
 import api from './api';
 import { encodePathSegment } from '../utils/security';
 
+export const uploadService = {
+  uploadImage: async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const { data } = await api.post('/upload', formData);
+    const url = data?.file?.url || data?.url || '';
+    if (!url) {
+      throw new Error(data?.message || 'Upload succeeded but no image URL was returned');
+    }
+    return url;
+  },
+};
+
 export const posterService = {
   getAll: async (category = '') => {
     const query = category && category !== 'All' ? `?category=${encodeURIComponent(category)}` : '';
