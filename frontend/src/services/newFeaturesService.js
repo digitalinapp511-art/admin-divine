@@ -247,3 +247,18 @@ export const mandirService = {
     return data?.mandir || null;
   },
 };
+
+export const prayerService = {
+  getAllAdmin: async () => {
+    const { data } = await api.get('/prayers/admin/all');
+    return data?.data || [];
+  },
+  updateAdmin: async (id, payload) => {
+    const { data } = await api.put(`/prayers/admin/${encodePathSegment(id)}`, payload);
+    return data;
+  },
+  deleteAdmin: async (id) => {
+    const { data } = await api.delete(`/prayers/admin/${encodePathSegment(id)}`);
+    return data;
+  },
+};

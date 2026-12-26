@@ -20,6 +20,7 @@ const routeMeta = [
   { prefix: '/status-reels', title: 'Status Reels', subtitle: 'Publish vertical devotional WhatsApp status cards' },
   { prefix: '/temples', title: 'Live Darshan Temples', subtitle: 'Manage temple timings, aarti schedules & live stream links' },
   { prefix: '/digital-mandir', title: 'Digital Mandir Controls', subtitle: 'Control deities, flowers, toggles, audio & live prayer counters' },
+  { prefix: '/prayers', title: 'Prayer / Arzi Wall', subtitle: 'Moderate community prayers and तथास्तु / ॐ reactions' },
   { prefix: '/quiz', title: 'Dharmik Quiz', subtitle: 'Manage quiz questions and view devotee leaderboard' },
   { prefix: '/vrat-katha', title: 'Vrat Katha & Puja Vidhi', subtitle: 'Manage vrat stories, vidhi steps & samagri checklists' },
   { prefix: '/gita-library', title: 'Gita & Books Library', subtitle: 'Upload scripture PDFs and publish readable text books for Flutter' },

@@ -20,6 +20,7 @@ import {
   LayoutDashboard,
   ListMusic,
   LogOut,
+  MessageSquareHeart,
   Music,
   Palette,
   PlusCircle,
@@ -219,6 +220,10 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
               <NavLink to="/bal-sanskar" onClick={onClose} className={navLinkClass}>
                 <Baby className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />
                 <span>Bal Sanskar</span>
+              </NavLink>
+              <NavLink to="/prayers" onClick={onClose} className={navLinkClass}>
+                <MessageSquareHeart className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />
+                <span>Prayer Wall</span>
               </NavLink>
               <NavLink to="/insights" onClick={onClose} className={navLinkClass}>
                 <Globe className="h-4.5 w-4.5 shrink-0 text-[#F6A23B]" />
