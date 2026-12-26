@@ -1,9 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Edit3, Landmark, MapPin, Plus, Trash2 } from 'lucide-react';
+import { Edit3, ExternalLink, Landmark, MapPin, Plus, Trash2, Video } from 'lucide-react';
 import { templeService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import ImageUploadField from '../components/common/ImageUploadField';
+
+const extractYoutubeId = (url = '') => {
+  const trimmed = String(url).trim();
+  if (!trimmed) return null;
+  const match = trimmed.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
+  );
+  return match ? match[1] : null;
+};
 
 const INITIAL_FORM = {
   name: '',
@@ -45,12 +54,18 @@ const TemplesAdminPage = () => {
       toast.error('Name, city, state, and uploaded image are required');
       return;
     }
+    const cleanLiveUrl = form.liveUrl.trim();
+    if (cleanLiveUrl && !extractYoutubeId(cleanLiveUrl) && !/^https?:\/\//i.test(cleanLiveUrl)) {
+      toast.error('Please enter a valid YouTube video/live link (https://youtube.com/... or https://youtu.be/...)');
+      return;
+    }
     try {
+      const payload = { ...form, liveUrl: cleanLiveUrl };
       if (editingId) {
-        await templeService.update(editingId, form);
+        await templeService.update(editingId, payload);
         toast.success('Temple updated!');
       } else {
-        await templeService.create(form);
+        await templeService.create(payload);
         toast.success('Temple added successfully!');
       }
       setEditingId(null);
@@ -139,13 +154,40 @@ const TemplesAdminPage = () => {
           onUploadingChange={setUploadingImage}
           className="md:col-span-2"
         />
-        <input
-          type="text"
-          placeholder="Live Stream URL (optional)"
-          value={form.liveUrl}
-          onChange={(e) => setForm({ ...form, liveUrl: e.target.value })}
-          className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white focus:border-[#E9A832] focus:outline-none md:col-span-2"
-        />
+        <div className="space-y-2 md:col-span-2">
+          <label className="flex items-center gap-1.5 text-xs font-semibold text-[#FEDB7A]/90">
+            <Video className="h-3.5 w-3.5 text-[#E9A832]" />
+            YouTube Live / Video Link (optional)
+          </label>
+          <input
+            type="text"
+            placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/... or https://youtube.com/live/..."
+            value={form.liveUrl}
+            onChange={(e) => setForm({ ...form, liveUrl: e.target.value })}
+            className="w-full rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white focus:border-[#E9A832] focus:outline-none"
+          />
+          {form.liveUrl.trim() && (
+            extractYoutubeId(form.liveUrl) ? (
+              <div className="flex items-center gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-2.5">
+                <img
+                  src={`https://img.youtube.com/vi/${extractYoutubeId(form.liveUrl)}/mqdefault.jpg`}
+                  alt="YouTube preview"
+                  className="h-12 w-20 shrink-0 rounded-lg object-cover"
+                />
+                <div className="text-xs">
+                  <p className="font-semibold text-emerald-300">Valid YouTube video detected</p>
+                  <p className="text-[#C8B6D8]">
+                    Video ID: {extractYoutubeId(form.liveUrl)} • Flutter app mein yahi video chalega
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-amber-300">
+                Tip: Valid YouTube watch, live, shorts, ya youtu.be link paste karein taaki Flutter player mein video direct chale.
+              </p>
+            )
+          )}
+        </div>
         <div className="flex justify-end gap-2 md:col-span-2">
           {editingId && (
             <button
@@ -199,6 +241,18 @@ const TemplesAdminPage = () => {
                 </p>
                 <p className="text-xs text-white/75">{t.timing}</p>
                 <p className="text-xs text-[#E9A832]">Next Aarti: {t.nextAarti}</p>
+                {t.liveUrl && (
+                  <a
+                    href={t.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                  >
+                    <Video className="h-3 w-3" />
+                    {extractYoutubeId(t.liveUrl) ? 'YouTube Video Linked' : 'Stream URL Linked'}
+                    <ExternalLink className="h-2.5 w-2.5" />
+                  </a>
+                )}
                 <div className="mt-1 flex items-center gap-3">
                   <button
                     type="button"

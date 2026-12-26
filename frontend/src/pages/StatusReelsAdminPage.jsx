@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Clapperboard, Heart, Plus, Trash2 } from 'lucide-react';
+import { Clapperboard, Film, Heart, Plus, Trash2 } from 'lucide-react';
 import { statusReelService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import ImageUploadField from '../components/common/ImageUploadField';
+import VideoUploadField from '../components/common/VideoUploadField';
 
 const INITIAL_FORM = {
   title: '',
   quote: '',
   deity: 'Shiva',
+  videoUrl: '',
   imageUrl: '',
   audioUrl: '',
 };
@@ -18,6 +20,7 @@ const StatusReelsAdminPage = () => {
   const [reels, setReels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [form, setForm] = useState(INITIAL_FORM);
 
   const loadReels = async () => {
@@ -37,8 +40,8 @@ const StatusReelsAdminPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.title.trim() || !form.quote.trim() || !form.imageUrl.trim()) {
-      toast.error('Title, quote, and uploaded image are required');
+    if (!form.title.trim() || !form.quote.trim() || (!form.videoUrl.trim() && !form.imageUrl.trim())) {
+      toast.error('Title, quote, and either a video reel or cover image are required');
       return;
     }
     try {
@@ -96,9 +99,16 @@ const StatusReelsAdminPage = () => {
           <option value="Durga">Durga</option>
           <option value="Ganesha">Ganesha</option>
         </select>
+        <VideoUploadField
+          label="Reel Video (MP4 / MOV / WEBM)"
+          value={form.videoUrl}
+          onChange={(url) => setForm((prev) => ({ ...prev, videoUrl: url }))}
+          onUploadingChange={setUploadingVideo}
+          className="md:col-span-2"
+        />
         <ImageUploadField
-          label="Reel Cover Image"
-          required
+          label={form.videoUrl ? 'Reel Thumbnail / Poster Image (optional)' : 'Reel Cover Image (if no video)'}
+          required={!form.videoUrl}
           value={form.imageUrl}
           onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
           onUploadingChange={setUploadingImage}
@@ -121,7 +131,7 @@ const StatusReelsAdminPage = () => {
         <div className="flex justify-end md:col-span-2">
           <button
             type="submit"
-            disabled={uploadingImage}
+            disabled={uploadingImage || uploadingVideo}
             className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26] disabled:opacity-60"
           >
             <Plus className="h-4 w-4" /> Publish Reel
@@ -142,7 +152,25 @@ const StatusReelsAdminPage = () => {
               key={r._id}
               className="overflow-hidden rounded-2xl border border-[#E9A832]/20 bg-[#230E34]"
             >
-              <img src={r.imageUrl} alt={r.title} className="h-44 w-full object-cover" />
+              <div className="relative bg-black">
+                {r.videoUrl ? (
+                  <video
+                    src={r.videoUrl}
+                    poster={r.imageUrl || undefined}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="h-56 w-full object-cover"
+                  />
+                ) : (
+                  <img src={r.imageUrl} alt={r.title} className="h-56 w-full object-cover" />
+                )}
+                {r.videoUrl && (
+                  <span className="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#E9A832] px-2.5 py-0.5 text-[10px] font-bold text-[#1A0B26]">
+                    <Film className="h-3 w-3" /> VIDEO REEL
+                  </span>
+                )}
+              </div>
               <div className="space-y-2 p-4">
                 <div className="flex items-start justify-between">
                   <div>

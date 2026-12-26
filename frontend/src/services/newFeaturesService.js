@@ -12,6 +12,16 @@ export const uploadService = {
     }
     return url;
   },
+  uploadVideo: async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const { data } = await api.post('/upload', formData, { timeout: 180000 });
+    const url = data?.file?.url || data?.url || '';
+    if (!url) {
+      throw new Error(data?.message || 'Upload succeeded but no video URL was returned');
+    }
+    return url;
+  },
 };
 
 export const posterService = {
