@@ -9,6 +9,7 @@ import {
   FolderKanban,
   FolderTree,
   Globe,
+  Headphones,
   HelpCircle,
   Image,
   Landmark,
@@ -219,10 +220,16 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
             <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C8B6D8]/50">
               System
             </p>
-            <NavLink to="/settings" onClick={onClose} className={navLinkClass}>
-              <Settings className="h-4.5 w-4.5 shrink-0 text-[#E9A832]" />
-              <span>Settings</span>
-            </NavLink>
+            <div className="space-y-1">
+              <NavLink to="/support" onClick={onClose} className={navLinkClass}>
+                <Headphones className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />
+                <span>Support Desk</span>
+              </NavLink>
+              <NavLink to="/settings" onClick={onClose} className={navLinkClass}>
+                <Settings className="h-4.5 w-4.5 shrink-0 text-[#E9A832]" />
+                <span>Settings</span>
+              </NavLink>
+            </div>
           </div>
         </nav>
 

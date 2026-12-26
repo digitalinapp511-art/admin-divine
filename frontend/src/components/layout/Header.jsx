@@ -23,6 +23,7 @@ const routeMeta = [
   { prefix: '/vrat-katha', title: 'Vrat Katha & Puja Vidhi', subtitle: 'Manage vrat stories, vidhi steps & samagri checklists' },
   { prefix: '/bal-sanskar', title: 'Bal Sanskar Corner', subtitle: 'Manage Sanskrit shlokas and moral stories for kids' },
   { prefix: '/insights', title: 'Global Jaap & Panchang', subtitle: 'Community counter, Choghadiya, Muhurats & Kundli API' },
+  { prefix: '/support', title: 'Support Desk', subtitle: 'Manage devotee help tickets, feedback & replies' },
   { prefix: '/settings', title: 'Admin Settings', subtitle: 'Session status & Divine Bhakti live API connection' },
 ];
 

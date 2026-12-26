@@ -25,6 +25,7 @@ import QuizAdminPage from './pages/QuizAdminPage';
 import VratKathaAdminPage from './pages/VratKathaAdminPage';
 import BalSanskarAdminPage from './pages/BalSanskarAdminPage';
 import CommunityInsightsPage from './pages/CommunityInsightsPage';
+import SupportDeskPage from './pages/SupportDeskPage';
 
 function App() {
   return (
@@ -65,6 +66,7 @@ function App() {
               <Route path="vrat-katha" element={<VratKathaAdminPage />} />
               <Route path="bal-sanskar" element={<BalSanskarAdminPage />} />
               <Route path="insights" element={<CommunityInsightsPage />} />
+              <Route path="support" element={<SupportDeskPage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
 

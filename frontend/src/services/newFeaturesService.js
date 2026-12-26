@@ -143,3 +143,26 @@ export const insightsService = {
     return data;
   },
 };
+
+export const supportService = {
+  getAll: async ({ status = 'all', category = 'all', search = '' } = {}) => {
+    const params = new URLSearchParams();
+    if (status && status !== 'all') params.set('status', status);
+    if (category && category !== 'all') params.set('category', category);
+    if (search && search.trim()) params.set('search', search.trim());
+    const qs = params.toString();
+    const { data } = await api.get(`/support${qs ? `?${qs}` : ''}`);
+    return {
+      tickets: data?.tickets || [],
+      stats: data?.stats || { total: 0, open: 0, in_progress: 0, resolved: 0, closed: 0 },
+    };
+  },
+  update: async (id, payload) => {
+    const { data } = await api.put(`/support/${encodePathSegment(id)}`, payload);
+    return data;
+  },
+  remove: async (id) => {
+    const { data } = await api.delete(`/support/${encodePathSegment(id)}`);
+    return data;
+  },
+};
