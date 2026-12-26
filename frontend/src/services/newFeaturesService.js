@@ -176,3 +176,33 @@ export const supportService = {
     return data;
   },
 };
+
+export const bookService = {
+  getAll: async (category = 'all') => {
+    const q = category && category !== 'all' ? `?category=${encodeURIComponent(category)}` : '';
+    const { data } = await api.get(`/books${q}`);
+    return data?.books || [];
+  },
+  getById: async (id) => {
+    const { data } = await api.get(`/books/${encodePathSegment(id)}`);
+    return data?.book || null;
+  },
+  uploadPdf: async (file) => {
+    const formData = new FormData();
+    formData.append('pdf', file);
+    const { data } = await api.post('/books/upload-pdf', formData, { timeout: 180000 });
+    return data;
+  },
+  create: async (payload) => {
+    const { data } = await api.post('/books', payload);
+    return data;
+  },
+  update: async (id, payload) => {
+    const { data } = await api.put(`/books/${encodePathSegment(id)}`, payload);
+    return data;
+  },
+  remove: async (id) => {
+    const { data } = await api.delete(`/books/${encodePathSegment(id)}`);
+    return data;
+  },
+};

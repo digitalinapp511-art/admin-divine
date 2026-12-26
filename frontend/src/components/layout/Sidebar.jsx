@@ -4,6 +4,7 @@ import {
   Baby,
   BookMarked,
   BookOpen,
+  BookOpenCheck,
   ChevronDown,
   Clapperboard,
   FolderKanban,
@@ -204,6 +205,10 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
               <NavLink to="/vrat-katha" onClick={onClose} className={navLinkClass}>
                 <BookMarked className="h-4.5 w-4.5 shrink-0 text-[#E9A832]" />
                 <span>Vrat Katha</span>
+              </NavLink>
+              <NavLink to="/gita-library" onClick={onClose} className={navLinkClass}>
+                <BookOpenCheck className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />
+                <span>Gita &amp; Books (PDF)</span>
               </NavLink>
               <NavLink to="/bal-sanskar" onClick={onClose} className={navLinkClass}>
                 <Baby className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />

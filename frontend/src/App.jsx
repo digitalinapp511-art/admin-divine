@@ -26,6 +26,7 @@ import VratKathaAdminPage from './pages/VratKathaAdminPage';
 import BalSanskarAdminPage from './pages/BalSanskarAdminPage';
 import CommunityInsightsPage from './pages/CommunityInsightsPage';
 import SupportDeskPage from './pages/SupportDeskPage';
+import GitaLibraryAdminPage from './pages/GitaLibraryAdminPage';
 
 function App() {
   return (
@@ -64,6 +65,7 @@ function App() {
               <Route path="temples" element={<TemplesAdminPage />} />
               <Route path="quiz" element={<QuizAdminPage />} />
               <Route path="vrat-katha" element={<VratKathaAdminPage />} />
+              <Route path="gita-library" element={<GitaLibraryAdminPage />} />
               <Route path="bal-sanskar" element={<BalSanskarAdminPage />} />
               <Route path="insights" element={<CommunityInsightsPage />} />
               <Route path="support" element={<SupportDeskPage />} />

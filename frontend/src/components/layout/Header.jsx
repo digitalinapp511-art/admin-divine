@@ -21,6 +21,7 @@ const routeMeta = [
   { prefix: '/temples', title: 'Live Darshan Temples', subtitle: 'Manage temple timings, aarti schedules & live stream links' },
   { prefix: '/quiz', title: 'Dharmik Quiz', subtitle: 'Manage quiz questions and view devotee leaderboard' },
   { prefix: '/vrat-katha', title: 'Vrat Katha & Puja Vidhi', subtitle: 'Manage vrat stories, vidhi steps & samagri checklists' },
+  { prefix: '/gita-library', title: 'Gita & Books Library', subtitle: 'Upload scripture PDFs and publish readable text books for Flutter' },
   { prefix: '/bal-sanskar', title: 'Bal Sanskar Corner', subtitle: 'Manage Sanskrit shlokas and moral stories for kids' },
   { prefix: '/insights', title: 'Global Jaap & Panchang', subtitle: 'Community counter, Choghadiya, Muhurats & Kundli API' },
   { prefix: '/support', title: 'Support Desk', subtitle: 'Manage devotee help tickets, feedback & replies' },
