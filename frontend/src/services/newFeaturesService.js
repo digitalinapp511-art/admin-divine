@@ -206,3 +206,44 @@ export const bookService = {
     return data;
   },
 };
+
+export const notificationService = {
+  getAll: async (limit = 30) => {
+    const { data } = await api.get(`/notifications?limit=${limit}`);
+    return {
+      notifications: data?.notifications || [],
+      firebaseConfigured: Boolean(data?.firebaseConfigured),
+    };
+  },
+  send: async (payload) => {
+    const { data } = await api.post('/notifications/send', payload);
+    return data;
+  },
+  remove: async (id) => {
+    const { data } = await api.delete(`/notifications/${encodePathSegment(id)}`);
+    return data;
+  },
+};
+
+export const mandirService = {
+  getConfig: async () => {
+    const { data } = await api.get('/mandir?all=true');
+    return data?.mandir || null;
+  },
+  updateSettings: async (payload) => {
+    const { data } = await api.put('/mandir/settings', payload);
+    return data?.mandir || null;
+  },
+  addDeity: async (payload) => {
+    const { data } = await api.post('/mandir/deities', payload);
+    return data?.mandir || null;
+  },
+  updateDeity: async (deityId, payload) => {
+    const { data } = await api.put(`/mandir/deities/${encodePathSegment(deityId)}`, payload);
+    return data?.mandir || null;
+  },
+  deleteDeity: async (deityId) => {
+    const { data } = await api.delete(`/mandir/deities/${encodePathSegment(deityId)}`);
+    return data?.mandir || null;
+  },
+};

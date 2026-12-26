@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Baby,
+  BellRing,
   BookMarked,
   BookOpen,
   BookOpenCheck,
   ChevronDown,
   Clapperboard,
+  Flame,
   FolderKanban,
   FolderTree,
   Globe,
@@ -198,6 +200,10 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
                 <Landmark className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />
                 <span>Live Temples</span>
               </NavLink>
+              <NavLink to="/digital-mandir" onClick={onClose} className={navLinkClass}>
+                <Flame className="h-4.5 w-4.5 shrink-0 text-[#F6A23B]" />
+                <span>Digital Mandir</span>
+              </NavLink>
               <NavLink to="/quiz" onClick={onClose} className={navLinkClass}>
                 <HelpCircle className="h-4.5 w-4.5 shrink-0 text-[#F6A23B]" />
                 <span>Dharmik Quiz</span>
@@ -226,6 +232,10 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
               System
             </p>
             <div className="space-y-1">
+              <NavLink to="/notifications" onClick={onClose} className={navLinkClass}>
+                <BellRing className="h-4.5 w-4.5 shrink-0 text-[#E9A832]" />
+                <span>Push Notifications</span>
+              </NavLink>
               <NavLink to="/support" onClick={onClose} className={navLinkClass}>
                 <Headphones className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />
                 <span>Support Desk</span>
