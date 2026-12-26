@@ -14,6 +14,7 @@ import { mandirService } from '../services/newFeaturesService';
 import { extractErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import ImageUploadField from '../components/common/ImageUploadField';
+import AudioUploadField from '../components/common/AudioUploadField';
 
 const INITIAL_DEITY = {
   name: '',
@@ -33,7 +34,14 @@ const DigitalMandirAdminPage = () => {
   const [savingSettings, setSavingSettings] = useState(false);
   const [savingDeity, setSavingDeity] = useState(false);
   const [uploadingDeityImg, setUploadingDeityImg] = useState(false);
+  const [uploadingGlobalAudioCount, setUploadingGlobalAudioCount] = useState(0);
+  const [uploadingDeityAudioCount, setUploadingDeityAudioCount] = useState(0);
   const [mandir, setMandir] = useState(null);
+
+  const trackGlobalAudio = (busy) =>
+    setUploadingGlobalAudioCount((c) => Math.max(0, c + (busy ? 1 : -1)));
+  const trackDeityAudio = (busy) =>
+    setUploadingDeityAudioCount((c) => Math.max(0, c + (busy ? 1 : -1)));
 
   const [settings, setSettings] = useState({
     headerTitle: 'डिजिटल मंदिर दर्शन एवं आरती 🪔',
@@ -178,9 +186,9 @@ const DigitalMandirAdminPage = () => {
             <Flame className="h-6 w-6 text-[#E9A832]" />
             Digital Mandir Controls
           </h1>
-          <p className="mt-1 text-sm text-[#C8B6D8]">
-            Control every deity, offering flower, feature toggle, audio URL &amp; live prayer counter inside Flutter’s Digital Mandir.
-          </p>
+            <p className="mt-1 text-sm text-[#C8B6D8]">
+              Control every deity, offering flower, feature toggle, MP3 audio &amp; live prayer counter inside Flutter’s Digital Mandir.
+            </p>
         </div>
         <button
           type="button"
@@ -263,26 +271,24 @@ const DigitalMandirAdminPage = () => {
                 onChange={(e) => setSettings({ ...settings, defaultFlower: e.target.value })}
                 className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white"
               />
-              <input
-                type="text"
-                placeholder="Global Bell Audio MP3 URL (optional)"
+              <AudioUploadField
+                label="Global Bell Sound (MP3)"
                 value={settings.bellAudioUrl}
-                onChange={(e) => setSettings({ ...settings, bellAudioUrl: e.target.value })}
-                className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white"
+                onChange={(url) => setSettings((prev) => ({ ...prev, bellAudioUrl: url }))}
+                onUploadingChange={trackGlobalAudio}
               />
-              <input
-                type="text"
-                placeholder="Global Shankh Audio MP3 URL (optional)"
+              <AudioUploadField
+                label="Global Shankh Sound (MP3)"
                 value={settings.shankhAudioUrl}
-                onChange={(e) => setSettings({ ...settings, shankhAudioUrl: e.target.value })}
-                className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white"
+                onChange={(url) => setSettings((prev) => ({ ...prev, shankhAudioUrl: url }))}
+                onUploadingChange={trackGlobalAudio}
               />
-              <input
-                type="text"
-                placeholder="Global Aarti Audio MP3 URL (optional)"
+              <AudioUploadField
+                label="Global Aarti Audio (MP3)"
                 value={settings.aartiAudioUrl}
-                onChange={(e) => setSettings({ ...settings, aartiAudioUrl: e.target.value })}
-                className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white md:col-span-2"
+                onChange={(url) => setSettings((prev) => ({ ...prev, aartiAudioUrl: url }))}
+                onUploadingChange={trackGlobalAudio}
+                className="md:col-span-2"
               />
             </div>
 
@@ -336,11 +342,15 @@ const DigitalMandirAdminPage = () => {
             <div className="flex justify-end">
               <button
                 type="submit"
-                disabled={savingSettings}
+                disabled={savingSettings || uploadingGlobalAudioCount > 0}
                 className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26] disabled:opacity-60"
               >
                 <Save className="h-4 w-4" />
-                {savingSettings ? 'Saving...' : 'Save Mandir Settings'}
+                {savingSettings
+                  ? 'Saving...'
+                  : uploadingGlobalAudioCount > 0
+                    ? 'Uploading MP3...'
+                    : 'Save Mandir Settings'}
               </button>
             </div>
           </form>
@@ -388,19 +398,24 @@ const DigitalMandirAdminPage = () => {
               onUploadingChange={setUploadingDeityImg}
               className="md:col-span-2"
             />
-            <input
-              type="text"
-              placeholder="Custom Aarti Audio URL (optional)"
+            <AudioUploadField
+              label="Custom Aarti Audio (MP3, optional)"
               value={deityForm.aartiAudioUrl}
-              onChange={(e) => setDeityForm({ ...deityForm, aartiAudioUrl: e.target.value })}
-              className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white"
+              onChange={(url) => setDeityForm((prev) => ({ ...prev, aartiAudioUrl: url }))}
+              onUploadingChange={trackDeityAudio}
+            />
+            <AudioUploadField
+              label="Custom Bell Audio (MP3, optional)"
+              value={deityForm.bellAudioUrl}
+              onChange={(url) => setDeityForm((prev) => ({ ...prev, bellAudioUrl: url }))}
+              onUploadingChange={trackDeityAudio}
             />
             <input
               type="number"
               placeholder="Display Order"
               value={deityForm.order}
               onChange={(e) => setDeityForm({ ...deityForm, order: Number(e.target.value) })}
-              className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white"
+              className="rounded-xl border border-white/10 bg-black/25 px-4 py-2.5 text-sm text-white md:col-span-2"
             />
             <div className="flex justify-end gap-2 md:col-span-2">
               {editingDeityId && (
@@ -417,11 +432,17 @@ const DigitalMandirAdminPage = () => {
               )}
               <button
                 type="submit"
-                disabled={savingDeity || uploadingDeityImg}
+                disabled={savingDeity || uploadingDeityImg || uploadingDeityAudioCount > 0}
                 className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67C2B] px-5 py-2.5 text-sm font-semibold text-[#1A0B26] disabled:opacity-60"
               >
                 <Plus className="h-4 w-4" />
-                {savingDeity ? 'Saving...' : editingDeityId ? 'Update Deity' : 'Add Deity'}
+                {savingDeity
+                  ? 'Saving...'
+                  : uploadingDeityImg || uploadingDeityAudioCount > 0
+                    ? 'Uploading...'
+                    : editingDeityId
+                      ? 'Update Deity'
+                      : 'Add Deity'}
               </button>
             </div>
           </form>
@@ -454,6 +475,11 @@ const DigitalMandirAdminPage = () => {
                   </div>
                   {d.mantra && (
                     <p className="text-xs text-emerald-300">मंत्र: {d.mantra}</p>
+                  )}
+                  {(d.aartiAudioUrl || d.bellAudioUrl) && (
+                    <p className="text-[11px] text-[#FEDB7A]/80">
+                      🎵 {[d.aartiAudioUrl && 'Aarti MP3', d.bellAudioUrl && 'Bell MP3'].filter(Boolean).join(' • ')}
+                    </p>
                   )}
                   <div className="flex items-center gap-3 pt-1">
                     <button
