@@ -294,4 +294,12 @@ export const aiSuiteService = {
     const { data } = await api.put(`/ai-suite/reports/${encodePathSegment(id)}`, payload);
     return data?.report || null;
   },
+  getStats: async () => {
+    const { data } = await api.get('/ai-advanced/stats');
+    return data?.stats || null;
+  },
+  clearCache: async () => {
+    const { data } = await api.delete('/ai-advanced/cache');
+    return data;
+  },
 };

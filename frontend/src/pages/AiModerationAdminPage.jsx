@@ -20,6 +20,8 @@ const AiModerationAdminPage = () => {
   const [filter, setFilter] = useState('all');
   const [reports, setReports] = useState([]);
   const [counts, setCounts] = useState({ open: 0, reviewed: 0, dismissed: 0 });
+  const [stats, setStats] = useState(null);
+  const [clearingCache, setClearingCache] = useState(false);
   const [keywordsText, setKeywordsText] = useState('');
   const [config, setConfig] = useState({
     voiceJaapEnabled: true,
@@ -35,9 +37,10 @@ const AiModerationAdminPage = () => {
   const loadAll = async (statusFilter = filter) => {
     setLoading(true);
     try {
-      const [cfg, repData] = await Promise.all([
+      const [cfg, repData, advStats] = await Promise.all([
         aiSuiteService.getConfig(),
         aiSuiteService.getReports(statusFilter),
+        aiSuiteService.getStats().catch(() => null),
       ]);
       if (cfg) {
         setConfig({
@@ -55,6 +58,7 @@ const AiModerationAdminPage = () => {
       }
       setReports(repData.reports);
       setCounts(repData.counts);
+      if (advStats) setStats(advStats);
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Failed to load AI controls'));
     } finally {
@@ -100,6 +104,19 @@ const AiModerationAdminPage = () => {
     }
   };
 
+  const handleClearCache = async () => {
+    setClearingCache(true);
+    try {
+      const res = await aiSuiteService.clearCache();
+      toast.success(res?.message || 'AI cache cleared!');
+      await loadAll(filter);
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Could not clear AI cache'));
+    } finally {
+      setClearingCache(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -122,7 +139,7 @@ const AiModerationAdminPage = () => {
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <div className="rounded-2xl border border-amber-400/25 bg-[#230E34]/80 p-4">
           <p className="text-xs text-[#C8B6D8]/75">Open Reports</p>
           <p className="mt-1 text-2xl font-extrabold text-amber-300">{counts.open}</p>
@@ -135,7 +152,44 @@ const AiModerationAdminPage = () => {
           <p className="text-xs text-[#C8B6D8]/75">Dismissed</p>
           <p className="mt-1 text-2xl font-extrabold text-[#C8B6D8]">{counts.dismissed}</p>
         </div>
+        <div className="rounded-2xl border border-[#E9A832]/25 bg-[#230E34]/80 p-4">
+          <p className="text-xs text-[#C8B6D8]/75">Cached Briefings</p>
+          <p className="mt-1 text-2xl font-extrabold text-[#FEDB7A]">{stats?.briefingCacheCount ?? 0}</p>
+        </div>
+        <div className="rounded-2xl border border-sky-400/25 bg-[#230E34]/80 p-4">
+          <p className="text-xs text-[#C8B6D8]/75">Cached AI Tools</p>
+          <p className="mt-1 text-2xl font-extrabold text-sky-300">{stats?.advancedCacheCount ?? 0}</p>
+        </div>
+        <div className="rounded-2xl border border-purple-400/25 bg-[#230E34]/80 p-4">
+          <p className="text-xs text-[#C8B6D8]/75">RAG Books</p>
+          <p className="mt-1 text-2xl font-extrabold text-purple-300">{stats?.booksCount ?? 0}</p>
+        </div>
       </div>
+
+      {stats && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E9A832]/20 bg-[#230E34]/80 px-5 py-3.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#C8B6D8]">
+            <span className="font-bold text-[#FEDB7A]">Cache Breakdown:</span>
+            {(stats.byFeature || []).length === 0 ? (
+              <span>No cached AI entries yet</span>
+            ) : (
+              (stats.byFeature || []).map((f) => (
+                <span key={f._id} className="rounded-full bg-white/10 px-2.5 py-0.5 text-white">
+                  {f._id}: {f.count}
+                </span>
+              ))
+            )}
+          </div>
+          <button
+            type="button"
+            disabled={clearingCache}
+            onClick={handleClearCache}
+            className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 disabled:opacity-50"
+          >
+            {clearingCache ? 'Clearing...' : 'Clear AI Cache'}
+          </button>
+        </div>
+      )}
 
       {/* AI Feature Controls & Safety Filters */}
       <form
