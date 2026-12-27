@@ -25,6 +25,7 @@ import {
   Palette,
   PlusCircle,
   Settings,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
@@ -240,6 +241,10 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
               <NavLink to="/notifications" onClick={onClose} className={navLinkClass}>
                 <BellRing className="h-4.5 w-4.5 shrink-0 text-[#E9A832]" />
                 <span>Push Notifications</span>
+              </NavLink>
+              <NavLink to="/ai-controls" onClick={onClose} className={navLinkClass}>
+                <ShieldCheck className="h-4.5 w-4.5 shrink-0 text-[#F6A23B]" />
+                <span>AI Safety &amp; Controls</span>
               </NavLink>
               <NavLink to="/support" onClick={onClose} className={navLinkClass}>
                 <Headphones className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />

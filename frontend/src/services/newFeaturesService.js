@@ -272,3 +272,26 @@ export const prayerService = {
     return data;
   },
 };
+
+export const aiSuiteService = {
+  getConfig: async () => {
+    const { data } = await api.get('/ai-suite/config');
+    return data?.config || null;
+  },
+  updateConfig: async (payload) => {
+    const { data } = await api.put('/ai-suite/config', payload);
+    return data?.config || null;
+  },
+  getReports: async (status = 'all') => {
+    const q = status && status !== 'all' ? `?status=${encodeURIComponent(status)}` : '';
+    const { data } = await api.get(`/ai-suite/reports${q}`);
+    return {
+      reports: data?.reports || [],
+      counts: data?.counts || { open: 0, reviewed: 0, dismissed: 0 },
+    };
+  },
+  updateReport: async (id, payload) => {
+    const { data } = await api.put(`/ai-suite/reports/${encodePathSegment(id)}`, payload);
+    return data?.report || null;
+  },
+};

@@ -30,6 +30,7 @@ import GitaLibraryAdminPage from './pages/GitaLibraryAdminPage';
 import NotificationsAdminPage from './pages/NotificationsAdminPage';
 import DigitalMandirAdminPage from './pages/DigitalMandirAdminPage';
 import PrayerWallAdminPage from './pages/PrayerWallAdminPage';
+import AiModerationAdminPage from './pages/AiModerationAdminPage';
 
 function App() {
   return (
@@ -68,6 +69,7 @@ function App() {
               <Route path="temples" element={<TemplesAdminPage />} />
               <Route path="digital-mandir" element={<DigitalMandirAdminPage />} />
               <Route path="prayers" element={<PrayerWallAdminPage />} />
+              <Route path="ai-controls" element={<AiModerationAdminPage />} />
               <Route path="quiz" element={<QuizAdminPage />} />
               <Route path="vrat-katha" element={<VratKathaAdminPage />} />
               <Route path="gita-library" element={<GitaLibraryAdminPage />} />
