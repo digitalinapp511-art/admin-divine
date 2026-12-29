@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Baby,
+  BarChart3,
   BellRing,
   BookMarked,
   BookOpen,
@@ -89,6 +90,10 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
           <NavLink to="/users" onClick={onClose} className={navLinkClass}>
             <Users className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />
             <span>Registered Users</span>
+          </NavLink>
+          <NavLink to="/analytics" onClick={onClose} className={navLinkClass}>
+            <BarChart3 className="h-4.5 w-4.5 shrink-0 text-emerald-300" />
+            <span>User Analytics</span>
           </NavLink>
 
           {/* Wallpapers Accordion */}

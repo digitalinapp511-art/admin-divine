@@ -32,6 +32,7 @@ import DigitalMandirAdminPage from './pages/DigitalMandirAdminPage';
 import PrayerWallAdminPage from './pages/PrayerWallAdminPage';
 import AiModerationAdminPage from './pages/AiModerationAdminPage';
 import UsersAdminPage from './pages/UsersAdminPage';
+import UserAnalyticsAdminPage from './pages/UserAnalyticsAdminPage';
 
 function App() {
   return (
@@ -53,6 +54,7 @@ function App() {
               <Route index element={<Navigate to="/dashboard" replace />} />
               <Route path="dashboard" element={<DashboardPage />} />
               <Route path="users" element={<UsersAdminPage />} />
+              <Route path="analytics" element={<UserAnalyticsAdminPage />} />
 
               <Route path="wallpapers" element={<WallpapersListPage />} />
               <Route path="wallpapers/add" element={<AddWallpaperPage />} />

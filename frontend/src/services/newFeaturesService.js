@@ -342,3 +342,10 @@ export const adminUserService = {
     return data;
   },
 };
+
+export const analyticsService = {
+  getDashboard: async () => {
+    const { data } = await api.get('/analytics/dashboard');
+    return data;
+  },
+};
