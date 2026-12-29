@@ -9,6 +9,7 @@ import {
   BookOpenCheck,
   ChevronDown,
   Clapperboard,
+  Crown,
   Flame,
   FolderKanban,
   FolderTree,
@@ -25,6 +26,7 @@ import {
   Music,
   Palette,
   PlusCircle,
+  Rocket,
   Settings,
   ShieldCheck,
   Users,
@@ -94,6 +96,14 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
           <NavLink to="/analytics" onClick={onClose} className={navLinkClass}>
             <BarChart3 className="h-4.5 w-4.5 shrink-0 text-emerald-300" />
             <span>User Analytics</span>
+          </NavLink>
+          <NavLink to="/subscriptions" onClick={onClose} className={navLinkClass}>
+            <Crown className="h-4.5 w-4.5 shrink-0 text-[#F6C24E]" />
+            <span>Subscriptions &amp; Plans</span>
+          </NavLink>
+          <NavLink to="/app-update" onClick={onClose} className={navLinkClass}>
+            <Rocket className="h-4.5 w-4.5 shrink-0 text-[#F6A23B]" />
+            <span>App Update Popup</span>
           </NavLink>
 
           {/* Wallpapers Accordion */}

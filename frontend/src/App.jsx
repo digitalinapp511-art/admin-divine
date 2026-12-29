@@ -33,6 +33,8 @@ import PrayerWallAdminPage from './pages/PrayerWallAdminPage';
 import AiModerationAdminPage from './pages/AiModerationAdminPage';
 import UsersAdminPage from './pages/UsersAdminPage';
 import UserAnalyticsAdminPage from './pages/UserAnalyticsAdminPage';
+import SubscriptionsAdminPage from './pages/SubscriptionsAdminPage';
+import AppUpdateAdminPage from './pages/AppUpdateAdminPage';
 
 function App() {
   return (
@@ -55,6 +57,8 @@ function App() {
               <Route path="dashboard" element={<DashboardPage />} />
               <Route path="users" element={<UsersAdminPage />} />
               <Route path="analytics" element={<UserAnalyticsAdminPage />} />
+              <Route path="subscriptions" element={<SubscriptionsAdminPage />} />
+              <Route path="app-update" element={<AppUpdateAdminPage />} />
 
               <Route path="wallpapers" element={<WallpapersListPage />} />
               <Route path="wallpapers/add" element={<AddWallpaperPage />} />

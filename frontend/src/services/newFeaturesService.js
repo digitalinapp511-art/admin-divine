@@ -349,3 +349,61 @@ export const analyticsService = {
     return data;
   },
 };
+
+export const subscriptionAdminService = {
+  getPlans: async () => {
+    const { data } = await api.get('/admin/plans');
+    return data?.plans || [];
+  },
+  createPlan: async (payload) => {
+    const { data } = await api.post('/admin/plans', payload);
+    return data;
+  },
+  updatePlan: async (id, payload) => {
+    const { data } = await api.put(`/admin/plans/${encodePathSegment(id)}`, payload);
+    return data;
+  },
+  deletePlan: async (id) => {
+    const { data } = await api.delete(`/admin/plans/${encodePathSegment(id)}`);
+    return data;
+  },
+  getSubscriptions: async (status = 'all') => {
+    const q = status && status !== 'all' ? `?status=${encodeURIComponent(status)}` : '';
+    const { data } = await api.get(`/admin/subscriptions${q}`);
+    return {
+      stats: data?.stats || {
+        activeSubscriptions: 0,
+        expiredSubscriptions: 0,
+        cancelledSubscriptions: 0,
+        totalRevenue: 0,
+        payuRevenue: 0,
+        razorpayRevenue: 0,
+        payuSuccessCount: 0,
+      },
+      subscriptions: data?.subscriptions || [],
+    };
+  },
+  grantSubscription: async (payload) => {
+    const { data } = await api.post('/admin/subscriptions/grant', payload);
+    return data;
+  },
+  cancelSubscription: async (id) => {
+    const { data } = await api.put(`/admin/subscriptions/${encodePathSegment(id)}/cancel`);
+    return data;
+  },
+  getPayUTransactions: async () => {
+    const { data } = await api.get('/admin/payu-transactions');
+    return data?.transactions || [];
+  },
+};
+
+export const appConfigService = {
+  get: async () => {
+    const { data } = await api.get('/admin/app-config');
+    return data?.config || null;
+  },
+  update: async (payload) => {
+    const { data } = await api.put('/admin/app-config', payload);
+    return data;
+  },
+};
