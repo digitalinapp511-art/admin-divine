@@ -243,6 +243,32 @@ const SubscriptionsAdminPage = () => {
     }
   };
 
+  const handleVerifyTxn = async (txn) => {
+    setSubmitting(true);
+    try {
+      const res = await subscriptionAdminService.verifyPayUTransaction(txn._id);
+      toast.success(res?.message || `Status: ${res?.status}`);
+      await loadAll();
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Failed to verify transaction with PayU'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSyncPending = async () => {
+    setSubmitting(true);
+    try {
+      const res = await subscriptionAdminService.syncPendingPayU();
+      toast.success(res?.message || 'Pending transactions synced');
+      await loadAll();
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Failed to sync pending transactions'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -615,32 +641,52 @@ const SubscriptionsAdminPage = () => {
 
       {/* PayU Transactions Tab */}
       {tab === 'transactions' && (
-        <div className="rounded-2xl border border-[#E9A832]/20 bg-[#231033]/80 p-4 overflow-x-auto">
-          <table className="w-full min-w-[750px] text-left text-sm">
+        <div className="space-y-3 rounded-2xl border border-[#E9A832]/20 bg-[#231033]/80 p-4 overflow-x-auto">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-[#C8B6D8]">
+              Agar koi Paytm/UPI payment <strong>pending</strong> atka ho, to <strong>Sync All Pending</strong> dabayein — seedha PayU server se verify hokar PRO unlock ho jayega!
+            </p>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={handleSyncPending}
+              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67A1E] px-3.5 py-1.5 text-xs font-bold text-[#1A0B26] disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${submitting ? 'animate-spin' : ''}`} />
+              Sync All Pending
+            </button>
+          </div>
+          <table className="w-full min-w-[900px] text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 text-xs uppercase text-[#C8B6D8]/70">
-                <th className="py-2.5 pr-3">Txn ID</th>
+                <th className="py-2.5 pr-3">Txn ID / PayU ID</th>
                 <th className="py-2.5 pr-3">User</th>
                 <th className="py-2.5 pr-3">Plan / Product</th>
                 <th className="py-2.5 pr-3">Amount</th>
                 <th className="py-2.5 pr-3">Env</th>
                 <th className="py-2.5 pr-3">Mode</th>
                 <th className="py-2.5 pr-3">Status</th>
-                <th className="py-2.5">Date</th>
+                <th className="py-2.5 pr-3">Date</th>
+                <th className="py-2.5 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
               {transactions.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-[#C8B6D8]/70">
+                  <td colSpan={9} className="py-8 text-center text-[#C8B6D8]/70">
                     No PayU transactions yet.
                   </td>
                 </tr>
               ) : (
                 transactions.map((txn) => (
                   <tr key={txn._id} className="hover:bg-white/[0.03]">
-                    <td className="py-2.5 pr-3 font-mono text-xs text-[#FEDB7A]">
-                      {txn.transactionId}
+                    <td className="py-2.5 pr-3">
+                      <p className="font-mono text-xs text-[#FEDB7A]">{txn.transactionId}</p>
+                      {txn.payuPaymentId && (
+                        <p className="font-mono text-[10px] text-emerald-300">
+                          PayU: {txn.payuPaymentId}
+                        </p>
+                      )}
                     </td>
                     <td className="py-2.5 pr-3">
                       <p className="text-white text-xs font-semibold">{txn.name}</p>
@@ -668,8 +714,25 @@ const SubscriptionsAdminPage = () => {
                       >
                         {txn.status}
                       </span>
+                      {txn.failureReason && (
+                        <p className="mt-0.5 max-w-[160px] truncate text-[10px] text-rose-300" title={txn.failureReason}>
+                          {txn.failureReason}
+                        </p>
+                      )}
                     </td>
-                    <td className="py-2.5 text-xs text-[#C8B6D8]">{formatDate(txn.createdAt)}</td>
+                    <td className="py-2.5 pr-3 text-xs text-[#C8B6D8]">{formatDate(txn.createdAt)}</td>
+                    <td className="py-2.5 text-right">
+                      {txn.status !== 'success' && (
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => handleVerifyTxn(txn)}
+                          className="rounded-lg border border-[#E9A832]/40 bg-[#E9A832]/15 px-2.5 py-1 text-[11px] font-semibold text-[#FEDB7A] hover:bg-[#E9A832]/25 disabled:opacity-50"
+                        >
+                          Verify
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))
               )}

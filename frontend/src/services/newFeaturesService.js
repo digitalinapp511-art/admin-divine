@@ -395,6 +395,14 @@ export const subscriptionAdminService = {
     const { data } = await api.get('/admin/payu-transactions');
     return data?.transactions || [];
   },
+  verifyPayUTransaction: async (id) => {
+    const { data } = await api.post(`/admin/payu-transactions/${encodePathSegment(id)}/verify`);
+    return data;
+  },
+  syncPendingPayU: async () => {
+    const { data } = await api.post('/admin/payu-transactions/sync-pending');
+    return data;
+  },
   getCoupons: async () => {
     const { data } = await api.get('/admin/coupons');
     return data?.coupons || [];
