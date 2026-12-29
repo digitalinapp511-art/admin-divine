@@ -28,6 +28,9 @@ const AppUpdateAdminPage = () => {
     playStoreUrl:
       'https://play.google.com/store/apps/details?id=in.digitalinapp.divinebhakti&hl=en_IN',
     aiRequiresSubscription: true,
+    dailyFreeAiLimit: 0,
+    referralThreshold: 5,
+    referralRewardDays: 7,
   });
 
   const loadConfig = async () => {
@@ -49,6 +52,15 @@ const AppUpdateAdminPage = () => {
             cfg.aiRequiresSubscription === undefined
               ? true
               : Boolean(cfg.aiRequiresSubscription),
+          dailyFreeAiLimit: Number.isInteger(cfg.dailyFreeAiLimit)
+            ? cfg.dailyFreeAiLimit
+            : 0,
+          referralThreshold: Number.isInteger(cfg.referralThreshold)
+            ? cfg.referralThreshold
+            : 5,
+          referralRewardDays: Number.isInteger(cfg.referralRewardDays)
+            ? cfg.referralRewardDays
+            : 7,
         });
       }
     } catch (err) {
@@ -70,6 +82,9 @@ const AppUpdateAdminPage = () => {
         ...form,
         latestBuildNumber: Number(form.latestBuildNumber),
         minBuildNumber: Number(form.minBuildNumber),
+        dailyFreeAiLimit: Number(form.dailyFreeAiLimit),
+        referralThreshold: Number(form.referralThreshold),
+        referralRewardDays: Number(form.referralRewardDays),
       });
       toast.success(res?.message || 'App update configuration saved!');
       await loadConfig();
@@ -201,6 +216,54 @@ const AppUpdateAdminPage = () => {
                 Lock AI Features (Subscription Required)
               </span>
             </label>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs text-[#C8B6D8]">
+                Daily Free AI Queries
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                value={form.dailyFreeAiLimit}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, dailyFreeAiLimit: e.target.value }))
+                }
+                className="w-full rounded-xl border border-white/15 bg-[#1A0B26] px-3 py-2 text-sm text-white"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-[#C8B6D8]">
+                Referrals for Free Pass
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={form.referralThreshold}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, referralThreshold: e.target.value }))
+                }
+                className="w-full rounded-xl border border-white/15 bg-[#1A0B26] px-3 py-2 text-sm text-white"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-[#C8B6D8]">
+                Free Pass Reward (Days)
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="365"
+                value={form.referralRewardDays}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, referralRewardDays: e.target.value }))
+                }
+                className="w-full rounded-xl border border-white/15 bg-[#1A0B26] px-3 py-2 text-sm text-white"
+              />
+            </div>
           </div>
 
           <div>

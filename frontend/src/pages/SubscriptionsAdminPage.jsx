@@ -39,6 +39,17 @@ const SubscriptionsAdminPage = () => {
   const [plans, setPlans] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [transactions, setTransactions] = useState([]);
+  const [coupons, setCoupons] = useState([]);
+  const [couponForm, setCouponForm] = useState({
+    code: '',
+    discountType: 'percent',
+    discountValue: '20',
+    maxDiscount: '0',
+    minAmount: '0',
+    usageLimit: '0',
+    expiresAt: '',
+    description: '',
+  });
   const [stats, setStats] = useState({
     activeSubscriptions: 0,
     expiredSubscriptions: 0,
@@ -59,15 +70,17 @@ const SubscriptionsAdminPage = () => {
   const loadAll = async (status = statusFilter) => {
     setLoading(true);
     try {
-      const [plansData, subsData, txnsData] = await Promise.all([
+      const [plansData, subsData, txnsData, couponsData] = await Promise.all([
         subscriptionAdminService.getPlans(),
         subscriptionAdminService.getSubscriptions(status),
         subscriptionAdminService.getPayUTransactions(),
+        subscriptionAdminService.getCoupons(),
       ]);
       setPlans(plansData);
       setSubscriptions(subsData.subscriptions);
       setStats(subsData.stats);
       setTransactions(txnsData);
+      setCoupons(couponsData);
       if (!grantForm.planId && plansData.length > 0) {
         setGrantForm((prev) => ({ ...prev, planId: plansData[0]._id }));
       }
@@ -178,6 +191,58 @@ const SubscriptionsAdminPage = () => {
     }
   };
 
+  const handleCreateCoupon = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      await subscriptionAdminService.createCoupon({
+        ...couponForm,
+        discountValue: Number(couponForm.discountValue),
+        maxDiscount: Number(couponForm.maxDiscount || 0),
+        minAmount: Number(couponForm.minAmount || 0),
+        usageLimit: Number(couponForm.usageLimit || 0),
+        expiresAt: couponForm.expiresAt || null,
+      });
+      toast.success(`Coupon ${couponForm.code.toUpperCase()} created`);
+      setCouponForm({
+        code: '',
+        discountType: 'percent',
+        discountValue: '20',
+        maxDiscount: '0',
+        minAmount: '0',
+        usageLimit: '0',
+        expiresAt: '',
+        description: '',
+      });
+      await loadAll();
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Failed to create coupon'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleToggleCoupon = async (coupon) => {
+    try {
+      await subscriptionAdminService.updateCoupon(coupon._id, { isActive: !coupon.isActive });
+      toast.success(`${coupon.code} ${coupon.isActive ? 'paused' : 'activated'}`);
+      await loadAll();
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Failed to update coupon'));
+    }
+  };
+
+  const handleDeleteCoupon = async (coupon) => {
+    if (!window.confirm(`Delete coupon "${coupon.code}"?`)) return;
+    try {
+      await subscriptionAdminService.deleteCoupon(coupon._id);
+      toast.success('Coupon deleted');
+      await loadAll();
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Failed to delete coupon'));
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -233,6 +298,7 @@ const SubscriptionsAdminPage = () => {
         {[
           { key: 'subscribers', label: `Subscribers (${subscriptions.length})` },
           { key: 'plans', label: `Plans (${plans.length})` },
+          { key: 'coupons', label: `Coupons (${coupons.length})` },
           { key: 'transactions', label: `PayU Transactions (${transactions.length})` },
           { key: 'grant', label: 'Manual Grant' },
         ].map((t) => (
@@ -409,6 +475,141 @@ const SubscriptionsAdminPage = () => {
               </div>
             ))
           )}
+        </div>
+      )}
+
+      {/* Coupons Tab */}
+      {tab === 'coupons' && (
+        <div className="grid gap-6 lg:grid-cols-3">
+          <form
+            onSubmit={handleCreateCoupon}
+            className="space-y-3 rounded-2xl border border-[#E9A832]/25 bg-[#231033]/90 p-5"
+          >
+            <h2 className="text-base font-bold text-[#FEDB7A]">Create Promo Coupon</h2>
+            <input
+              required
+              value={couponForm.code}
+              onChange={(e) =>
+                setCouponForm((p) => ({ ...p, code: e.target.value.toUpperCase() }))
+              }
+              placeholder="SHIVRATRI20"
+              className="w-full rounded-xl border border-white/15 bg-[#1A0B26] px-3 py-2 text-sm text-white uppercase"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={couponForm.discountType}
+                onChange={(e) =>
+                  setCouponForm((p) => ({ ...p, discountType: e.target.value }))
+                }
+                className="rounded-xl border border-white/15 bg-[#1A0B26] px-3 py-2 text-sm text-white"
+              >
+                <option value="percent">% Percent</option>
+                <option value="flat">₹ Flat</option>
+              </select>
+              <input
+                type="number"
+                min="1"
+                required
+                value={couponForm.discountValue}
+                onChange={(e) =>
+                  setCouponForm((p) => ({ ...p, discountValue: e.target.value }))
+                }
+                placeholder="20"
+                className="rounded-xl border border-white/15 bg-[#1A0B26] px-3 py-2 text-sm text-white"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="number"
+                min="0"
+                value={couponForm.minAmount}
+                onChange={(e) =>
+                  setCouponForm((p) => ({ ...p, minAmount: e.target.value }))
+                }
+                placeholder="Min ₹ (0 = any)"
+                className="rounded-xl border border-white/15 bg-[#1A0B26] px-3 py-2 text-sm text-white"
+              />
+              <input
+                type="number"
+                min="0"
+                value={couponForm.usageLimit}
+                onChange={(e) =>
+                  setCouponForm((p) => ({ ...p, usageLimit: e.target.value }))
+                }
+                placeholder="Max uses (0 = unlim)"
+                className="rounded-xl border border-white/15 bg-[#1A0B26] px-3 py-2 text-sm text-white"
+              />
+            </div>
+            <input
+              type="date"
+              value={couponForm.expiresAt}
+              onChange={(e) =>
+                setCouponForm((p) => ({ ...p, expiresAt: e.target.value }))
+              }
+              className="w-full rounded-xl border border-white/15 bg-[#1A0B26] px-3 py-2 text-sm text-white"
+            />
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-xl bg-gradient-to-r from-[#E9A832] to-[#F67A1E] py-2 text-sm font-bold text-[#1A0B26]"
+            >
+              {submitting ? 'Saving...' : 'Create Coupon'}
+            </button>
+          </form>
+
+          <div className="space-y-3 lg:col-span-2">
+            {coupons.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#E9A832]/30 p-8 text-center text-[#C8B6D8]">
+                No coupons created yet. Add codes like <strong>SHIVRATRI20</strong> or <strong>WELCOME50</strong>.
+              </div>
+            ) : (
+              coupons.map((c) => (
+                <div
+                  key={c._id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E9A832]/20 bg-[#231033]/85 p-4"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded bg-[#E9A832]/20 px-2.5 py-0.5 font-mono text-sm font-bold text-[#FEDB7A]">
+                        {c.code}
+                      </span>
+                      <span className="text-sm font-semibold text-white">
+                        {c.discountType === 'flat'
+                          ? `₹${c.discountValue} OFF`
+                          : `${c.discountValue}% OFF`}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#C8B6D8]/80">
+                      Used: {c.usedCount || 0}
+                      {c.usageLimit > 0 ? ` / ${c.usageLimit}` : ' / ∞'}
+                      {c.minAmount > 0 ? ` • Min ₹${c.minAmount}` : ''}
+                      {c.expiresAt ? ` • Exp: ${formatDate(c.expiresAt)}` : ''}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleCoupon(c)}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                        c.isActive
+                          ? 'bg-emerald-500/20 text-emerald-300'
+                          : 'bg-rose-500/20 text-rose-300'
+                      }`}
+                    >
+                      {c.isActive ? 'Active' : 'Paused'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCoupon(c)}
+                      className="rounded-lg border border-rose-400/25 bg-rose-500/15 p-1.5 text-rose-200 hover:bg-rose-500/25"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       )}
 

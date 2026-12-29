@@ -395,6 +395,22 @@ export const subscriptionAdminService = {
     const { data } = await api.get('/admin/payu-transactions');
     return data?.transactions || [];
   },
+  getCoupons: async () => {
+    const { data } = await api.get('/admin/coupons');
+    return data?.coupons || [];
+  },
+  createCoupon: async (payload) => {
+    const { data } = await api.post('/admin/coupons', payload);
+    return data;
+  },
+  updateCoupon: async (id, payload) => {
+    const { data } = await api.put(`/admin/coupons/${encodePathSegment(id)}`, payload);
+    return data;
+  },
+  deleteCoupon: async (id) => {
+    const { data } = await api.delete(`/admin/coupons/${encodePathSegment(id)}`);
+    return data;
+  },
 };
 
 export const appConfigService = {
