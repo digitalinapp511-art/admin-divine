@@ -35,6 +35,7 @@ const SubscriptionsAdminPage = () => {
   const { toast } = useToast();
   const [tab, setTab] = useState('subscribers');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [subSearch, setSubSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [plans, setPlans] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
@@ -346,85 +347,172 @@ const SubscriptionsAdminPage = () => {
       {/* Subscribers Tab */}
       {tab === 'subscribers' && (
         <div className="rounded-2xl border border-[#E9A832]/20 bg-[#231033]/80 p-4">
-          <div className="mb-4 flex flex-wrap gap-2">
-            {['all', 'active', 'expired', 'cancelled'].map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setStatusFilter(s)}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold uppercase ${
-                  statusFilter === s
-                    ? 'bg-[#E9A832] text-[#1A0B26]'
-                    : 'bg-white/5 text-[#C8B6D8] hover:bg-white/10'
-                }`}
-              >
-                {s}
-              </button>
-            ))}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-2">
+              {['all', 'active', 'expired', 'cancelled'].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setStatusFilter(s)}
+                  className={`rounded-lg px-3 py-1 text-xs font-semibold uppercase ${
+                    statusFilter === s
+                      ? 'bg-[#E9A832] text-[#1A0B26]'
+                      : 'bg-white/5 text-[#C8B6D8] hover:bg-white/10'
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              value={subSearch}
+              onChange={(e) => setSubSearch(e.target.value)}
+              placeholder="Search name, email, phone or plan..."
+              className="w-full sm:w-64 rounded-xl border border-white/15 bg-[#1A0B26] px-3 py-1.5 text-xs text-white placeholder-[#C8B6D8]/50"
+            />
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-left text-sm">
+            <table className="w-full min-w-[920px] text-left text-sm">
               <thead>
                 <tr className="border-b border-white/10 text-xs uppercase text-[#C8B6D8]/70">
-                  <th className="py-2.5 pr-3">User</th>
-                  <th className="py-2.5 pr-3">Plan</th>
-                  <th className="py-2.5 pr-3">Gateway</th>
-                  <th className="py-2.5 pr-3">Start</th>
-                  <th className="py-2.5 pr-3">Expiry</th>
+                  <th className="py-2.5 pr-3">Subscriber</th>
+                  <th className="py-2.5 pr-3">Plan &amp; Paid</th>
+                  <th className="py-2.5 pr-3">Gateway / Payment ID</th>
+                  <th className="py-2.5 pr-3">Validity</th>
                   <th className="py-2.5 pr-3">Status</th>
                   <th className="py-2.5 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {subscriptions.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="py-8 text-center text-[#C8B6D8]/70">
-                      No subscriptions found yet.
-                    </td>
-                  </tr>
-                ) : (
-                  subscriptions.map((sub) => (
-                    <tr key={sub._id} className="hover:bg-white/[0.03]">
-                      <td className="py-3 pr-3">
-                        <p className="font-semibold text-white">{sub.userId?.name || 'User'}</p>
-                        <p className="text-xs text-[#C8B6D8]/70">{sub.userId?.email || '—'}</p>
-                      </td>
-                      <td className="py-3 pr-3 text-[#FEDB7A]">
-                        {sub.planId?.name || '—'}{' '}
-                        {sub.planId?.amount ? `(₹${sub.planId.amount})` : ''}
-                      </td>
-                      <td className="py-3 pr-3 uppercase text-xs text-sky-300">
-                        {sub.gateway || 'razorpay'}
-                      </td>
-                      <td className="py-3 pr-3 text-[#C8B6D8]">{formatDate(sub.startDate)}</td>
-                      <td className="py-3 pr-3 text-[#C8B6D8]">{formatDate(sub.endDate)}</td>
-                      <td className="py-3 pr-3">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase ${
-                            sub.status === 'active'
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : sub.status === 'cancelled'
-                                ? 'bg-rose-500/20 text-rose-300'
-                                : 'bg-white/10 text-[#C8B6D8]'
-                          }`}
-                        >
-                          {sub.status}
-                        </span>
-                      </td>
-                      <td className="py-3 text-right">
-                        {sub.status === 'active' && (
-                          <button
-                            type="button"
-                            onClick={() => handleCancelSub(sub)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-400/30 bg-rose-500/15 px-2.5 py-1 text-xs text-rose-200 hover:bg-rose-500/25"
+                {(() => {
+                  const q = subSearch.trim().toLowerCase();
+                  const filtered = q
+                    ? subscriptions.filter((sub) => {
+                        const hay = [
+                          sub.userId?.name,
+                          sub.userId?.email,
+                          sub.planId?.name,
+                          sub.payuTransactionId?.phone,
+                          sub.payuTransactionId?.payuPaymentId,
+                          sub.payuTransactionId?.transactionId,
+                          sub.paymentId?.razorpayPaymentId,
+                        ]
+                          .filter(Boolean)
+                          .join(' ')
+                          .toLowerCase();
+                        return hay.includes(q);
+                      })
+                    : subscriptions;
+
+                  if (filtered.length === 0) {
+                    return (
+                      <tr>
+                        <td colSpan={6} className="py-8 text-center text-[#C8B6D8]/70">
+                          No subscriptions found.
+                        </td>
+                      </tr>
+                    );
+                  }
+
+                  return filtered.map((sub) => {
+                    const paidAmt =
+                      sub.payuTransactionId?.amount ??
+                      sub.paymentId?.amount ??
+                      (sub.gateway === 'manual' ? 0 : sub.planId?.amount);
+                    const daysLeft =
+                      sub.status === 'active'
+                        ? Math.max(
+                            0,
+                            Math.ceil((new Date(sub.endDate) - Date.now()) / (1000 * 60 * 60 * 24))
+                          )
+                        : 0;
+                    return (
+                      <tr key={sub._id} className="hover:bg-white/[0.03]">
+                        <td className="py-3 pr-3">
+                          <p className="font-semibold text-white">{sub.userId?.name || 'User'}</p>
+                          <p className="text-xs text-[#C8B6D8]/75">{sub.userId?.email || '—'}</p>
+                          {sub.payuTransactionId?.phone && (
+                            <p className="text-[11px] text-amber-200/80">
+                              📞 {sub.payuTransactionId.phone}
+                            </p>
+                          )}
+                        </td>
+                        <td className="py-3 pr-3">
+                          <p className="font-semibold text-[#FEDB7A]">
+                            {sub.planId?.name || '—'}
+                          </p>
+                          <p className="text-xs text-white/85">
+                            {sub.gateway === 'manual'
+                              ? 'Free / Manual Grant'
+                              : `Paid: ₹${paidAmt ?? '—'}`}
+                            {sub.payuTransactionId?.couponCode && (
+                              <span className="ml-1.5 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                                {sub.payuTransactionId.couponCode} (-₹{sub.payuTransactionId.discountAmount || 0})
+                              </span>
+                            )}
+                          </p>
+                        </td>
+                        <td className="py-3 pr-3">
+                          <div className="flex items-center gap-1.5">
+                            <span className="uppercase text-[11px] font-bold text-sky-300">
+                              {sub.gateway || 'razorpay'}
+                            </span>
+                            {sub.payuTransactionId?.environment && (
+                              <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] uppercase text-amber-200">
+                                {sub.payuTransactionId.environment}
+                              </span>
+                            )}
+                          </div>
+                          <p className="font-mono text-[10.5px] text-[#C8B6D8]/80">
+                            {sub.payuTransactionId?.payuPaymentId ||
+                              sub.payuTransactionId?.transactionId ||
+                              sub.paymentId?.razorpayPaymentId ||
+                              '—'}
+                          </p>
+                          {sub.payuTransactionId?.paymentMode && (
+                            <p className="text-[10px] text-emerald-300/90">
+                              Mode: {sub.payuTransactionId.paymentMode}
+                            </p>
+                          )}
+                        </td>
+                        <td className="py-3 pr-3 text-xs text-[#C8B6D8]">
+                          <p>Start: {formatDate(sub.startDate)}</p>
+                          <p>Expiry: {formatDate(sub.endDate)}</p>
+                          {sub.status === 'active' && (
+                            <p className="text-[10.5px] font-semibold text-emerald-300">
+                              {daysLeft} days left
+                            </p>
+                          )}
+                        </td>
+                        <td className="py-3 pr-3">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase ${
+                              sub.status === 'active'
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : sub.status === 'cancelled'
+                                  ? 'bg-rose-500/20 text-rose-300'
+                                  : 'bg-white/10 text-[#C8B6D8]'
+                            }`}
                           >
-                            <Ban className="h-3 w-3" /> Cancel
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))
-                )}
+                            {sub.status}
+                          </span>
+                        </td>
+                        <td className="py-3 text-right">
+                          {sub.status === 'active' && (
+                            <button
+                              type="button"
+                              onClick={() => handleCancelSub(sub)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-400/30 bg-rose-500/15 px-2.5 py-1 text-xs text-rose-200 hover:bg-rose-500/25"
+                            >
+                              <Ban className="h-3 w-3" /> Cancel
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  });
+                })()}
               </tbody>
             </table>
           </div>
