@@ -26,6 +26,7 @@ import {
   PlusCircle,
   Settings,
   ShieldCheck,
+  Users,
   X,
 } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
@@ -84,6 +85,10 @@ const Sidebar = ({ isOpen, onClose, onLogout }) => {
           <NavLink to="/dashboard" onClick={onClose} className={navLinkClass}>
             <LayoutDashboard className="h-4.5 w-4.5 shrink-0 text-[#E9A832]" />
             <span>Dashboard</span>
+          </NavLink>
+          <NavLink to="/users" onClick={onClose} className={navLinkClass}>
+            <Users className="h-4.5 w-4.5 shrink-0 text-[#FEDB7A]" />
+            <span>Registered Users</span>
           </NavLink>
 
           {/* Wallpapers Accordion */}

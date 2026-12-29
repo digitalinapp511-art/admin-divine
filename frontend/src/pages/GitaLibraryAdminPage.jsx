@@ -331,6 +331,34 @@ const GitaLibraryAdminPage = () => {
         </div>
 
         {/* Step 3: Live Book Page Text Preview & Editor */}
+        {form.pdfUrl && (
+          <div className="space-y-2 rounded-2xl border border-amber-400/35 bg-amber-500/10 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold text-[#FEDB7A]">
+                📄 Original PDF Attached — Flutter app will display pixel-perfect Hindi PDF (with Pinch-to-Zoom &amp; PDF/Text toggle)!
+              </p>
+              <a
+                href={form.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E9A832]/40 bg-[#E9A832]/15 px-3 py-1 text-xs font-semibold text-[#FEDB7A] hover:bg-[#E9A832]/25"
+              >
+                <ExternalLink className="h-3.5 w-3.5" /> Open Original PDF
+              </a>
+            </div>
+            {currentPage && (() => {
+              const sample = String(currentPage.content || '');
+              const dev = (sample.match(/[\u0900-\u097F]/g) || []).length;
+              const asc = (sample.match(/[A-Za-z]/g) || []).length;
+              const looksLegacy = asc > 60 && dev / Math.max(1, dev + asc) < 0.25;
+              return looksLegacy ? (
+                <p className="text-xs text-amber-200">
+                  ℹ️ Is PDF mein legacy Hindi font (KrutiDev/DevLys) detect hua hai — isliye Flutter app devotees ko auto-switch karke <strong>Original Hindi PDF</strong> dikhayegi (garbled text nahi!).
+                </p>
+              ) : null;
+            })()}
+          </div>
+        )}
         {currentPage && (
           <div className="space-y-3 rounded-2xl border border-[#E9A832]/30 bg-[#1B0B28]/90 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">

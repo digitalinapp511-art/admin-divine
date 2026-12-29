@@ -6,6 +6,7 @@ import { isMockApiEnabled } from '../../services/api';
 
 const routeMeta = [
   { prefix: '/dashboard', title: 'Dashboard Overview', subtitle: 'Monitor your devotional wallpapers & ringtones' },
+  { prefix: '/users', title: 'Registered Users', subtitle: 'View all app signups, devotional stats & manage access' },
   { prefix: '/wallpapers/add', title: 'Add New Wallpaper', subtitle: 'Upload high-resolution sacred artwork to Cloudinary' },
   { prefix: '/wallpapers/edit', title: 'Edit Wallpaper', subtitle: 'Update wallpaper metadata, tags & visibility' },
   { prefix: '/wallpapers', title: 'Wallpaper Library', subtitle: 'Manage all Divine Bhakti mobile wallpapers' },

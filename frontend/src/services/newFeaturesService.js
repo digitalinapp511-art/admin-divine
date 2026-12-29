@@ -303,3 +303,42 @@ export const aiSuiteService = {
     return data;
   },
 };
+
+export const adminUserService = {
+  getAll: async ({ page = 1, limit = 20, search = '', status = 'all' } = {}) => {
+    const params = new URLSearchParams();
+    params.set('page', String(page));
+    params.set('limit', String(limit));
+    if (search.trim()) params.set('search', search.trim());
+    if (status && status !== 'all') params.set('status', status);
+    const { data } = await api.get(`/admin/users?${params.toString()}`);
+    return {
+      users: data?.users || [],
+      statistics: data?.statistics || {
+        totalUsers: 0,
+        activeUsers: 0,
+        blockedUsers: 0,
+        todaySignups: 0,
+        weekSignups: 0,
+      },
+      pagination: data?.pagination || {
+        currentPage: 1,
+        totalPages: 1,
+        totalUsers: 0,
+        limit,
+      },
+    };
+  },
+  getById: async (id) => {
+    const { data } = await api.get(`/admin/users/${encodePathSegment(id)}`);
+    return data?.user || null;
+  },
+  block: async (id) => {
+    const { data } = await api.put(`/admin/users/${encodePathSegment(id)}/block`);
+    return data;
+  },
+  unblock: async (id) => {
+    const { data } = await api.put(`/admin/users/${encodePathSegment(id)}/unblock`);
+    return data;
+  },
+};
